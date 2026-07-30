@@ -7,6 +7,7 @@ from typing import Callable
 
 import torch
 
+from ..profiling.nvtx import profile_range
 from .structured_state import (
     StructuredState,
     add,
@@ -50,6 +51,7 @@ def _back_substitute(
     return solution
 
 
+@profile_range("P3 GMRES")
 def gmres(
     action: LinearAction,
     right_hand_side: StructuredState,

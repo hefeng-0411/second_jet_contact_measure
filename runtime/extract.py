@@ -17,6 +17,8 @@ from ..basis.curvature import curvature_basis
 from ..basis.spherical import real_spherical_harmonics
 from ..config.paths import PathConfig
 from ..config.protocol5 import load_protocol5_config
+from ..profiling.nvtx import profile_range
+from ..refactor.protocol6_transaction import authorize_runtime
 from ..data.artifact_schema import discover_artifact_schema
 from ..data.bounding_box import parse_bounding_box
 from ..data.transforms import parse_transform_bank_tolerant
@@ -65,6 +67,7 @@ def _coordinate_lattice(
     return torch.stack((x, y, z), dim=-1).contiguous()
 
 
+@profile_range("P5 extraction")
 def extract_reconstruction(
     reconstruction: str | Path,
     *,
@@ -501,7 +504,15 @@ def main() -> None:
     parser.add_argument("--spatial-tile", type=int, default=64)
     parser.add_argument("--config")
     parser.add_argument("--disable-memory-autotune", action="store_true")
+    parser.add_argument("--protocol6-refactor-transaction")
     args = parser.parse_args()
+    root = Path(__file__).resolve().parents[1]
+    authorize_runtime(
+        root,
+        args.protocol6_refactor_transaction,
+        purpose="asset extraction entrypoint",
+        production=True,
+    )
     spatial_tile = args.spatial_tile
     if args.config is not None:
         configuration = load_protocol5_config(args.config)

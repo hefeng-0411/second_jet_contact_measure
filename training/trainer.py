@@ -7,6 +7,7 @@ import time
 
 import torch
 
+from ..profiling.nvtx import profile_range
 from .adamw import DirectAdamW
 from .gradient_norm import clip_gradients, global_gradient_norm
 from .gradient_sync import synchronize_gradients
@@ -24,6 +25,7 @@ class StepResult:
     optimizer_seconds: float
 
 
+@profile_range("P5 optimizer")
 def optimizer_step(
     optimizer: DirectAdamW,
     partition: ParameterPartition,

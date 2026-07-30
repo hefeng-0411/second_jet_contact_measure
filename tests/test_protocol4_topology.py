@@ -56,9 +56,9 @@ def test_single_rank_halo_primal_and_adjoint_identity():
     assert torch.equal(extended[:, 2:-2, 2:-2, 2:-2], local)
     cotangent = torch.randn_like(extended)
     adjoint = scatter_halo_adjoint(cotangent, buffers, neighbors)
-    assert torch.allclose(
-        torch.sum(extended * cotangent),
-        torch.sum(local * adjoint),
-        rtol=1.0e-6,
-        atol=1.0e-6,
+    primal_inner = torch.sum(extended.double() * cotangent.double())
+    adjoint_inner = torch.sum(local.double() * adjoint.double())
+    relative_residual = torch.abs(primal_inner - adjoint_inner) / (
+        1 + torch.abs(primal_inner) + torch.abs(adjoint_inner)
     )
+    assert float(relative_residual) < 1.0e-6

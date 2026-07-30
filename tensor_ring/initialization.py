@@ -7,6 +7,7 @@ import math
 
 import torch
 
+from ..profiling.nvtx import profile_range
 from ..errors import TensorLayoutError
 from .layout import TensorRingLayout
 from .state import TensorRingState
@@ -71,6 +72,7 @@ def _check_moment(
         )
 
 
+@profile_range("P2 tensor-ring initialization")
 def initialize_tensor_ring(
     layout: TensorRingLayout,
     spatial_moment: torch.Tensor,

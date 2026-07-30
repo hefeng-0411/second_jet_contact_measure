@@ -14,6 +14,9 @@ def test_protocol1_and_2_contract_verification(paths):
         ((1, 2, 3), None),
         ((1, 2, 3), 4),
         ((1, 2, 3, 4), None),
+        ((1, 2, 3, 4, 5), None),
+        ((1, 2, 3, 4, 5), 6),
+        ((1, 2, 3, 4, 5, 6), None),
     }
     for protocol in ("protocol1", "protocol2"):
         record = state["interface_contracts"][protocol]

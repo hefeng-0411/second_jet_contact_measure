@@ -1,0 +1,5 @@
+Time (%),Total Time (ns),Count,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Operation
+91.6,37579149,18920,1986.2,1984.0,1856,2495,59.5,[CUDA memcpy DtoD]
+4.3,1763184,1792,983.9,960.0,896,11617,261.8,[CUDA memcpy DtoH]
+2.5,1031208,394,2617.3,832.0,768,275139,18721.4,[CUDA memcpy HtoD]
+1.6,658089,768,856.9,832.0,768,2720,158.0,[CUDA memset]

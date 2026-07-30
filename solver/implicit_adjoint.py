@@ -7,6 +7,7 @@ from typing import Callable
 
 import torch
 
+from ..profiling.nvtx import profile_range
 from ..energy.total import EnergyContext, TotalEnergy
 from ..metriplectic.operator import MetriplecticOperator
 from .gmres import GMRESResult, gmres
@@ -27,6 +28,7 @@ class ImplicitAdjointResult:
     residual_norm: float
 
 
+@profile_range("P3 implicit adjoint")
 def implicit_adjoint(
     state_plus: StructuredState,
     state_minus: StructuredState,

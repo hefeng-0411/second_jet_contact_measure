@@ -11,6 +11,7 @@ import torch
 
 from ..checkpoint.reader import CheckpointReader
 from ..orchestration.protocol_registry import PRIOR_CONTRACT_HASHES
+from ..refactor.protocol6_transaction import authorize_runtime
 
 
 def reconstruct_checkpoint(
@@ -66,7 +67,15 @@ def main() -> None:
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--device", default="cpu")
+    parser.add_argument("--protocol6-refactor-transaction")
     args = parser.parse_args()
+    root = Path(__file__).resolve().parents[1]
+    authorize_runtime(
+        root,
+        args.protocol6_refactor_transaction,
+        purpose="reconstruction entrypoint",
+        production=True,
+    )
     output = reconstruct_checkpoint(
         args.checkpoint,
         output=args.output,

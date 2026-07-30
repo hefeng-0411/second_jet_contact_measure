@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 import torch
 
+from ..profiling.nvtx import profile_range
 from ..errors import TensorLayoutError
 
 
@@ -98,6 +99,7 @@ def _expand_metric_inverse(
     return metric
 
 
+@profile_range("P2 basis support")
 def cubic_bspline_support(
     points: torch.Tensor,
     lattice_shape: tuple[int, int, int],

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 import torch
 
+from ..profiling.nvtx import profile_range
 from ..energy.total import EnergyContext, TotalEnergy
 from ..metriplectic.operator import MetriplecticOperator
 from .gonzalez import GonzalezData, gonzalez_data
@@ -19,6 +20,7 @@ class ResidualEvaluation:
     operator_gradient: StructuredState
 
 
+@profile_range("P3 residual")
 def evaluate_residual(
     state_plus: StructuredState,
     state_minus: StructuredState,

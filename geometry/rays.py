@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 import torch
 
+from ..profiling.nvtx import profile_range
 from ..errors import CoordinateChartError, TensorLayoutError
 
 
@@ -48,6 +49,7 @@ def pixel_centers(height: int, width: int, device: torch.device | str) -> torch.
     return torch.stack((columns, rows, torch.ones_like(columns)), dim=-1).contiguous()
 
 
+@profile_range("P1 ray lift")
 def metric_normalized_rays(
     intrinsics: torch.Tensor,
     camera_to_world_cv: torch.Tensor,

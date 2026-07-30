@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import torch
 import torch.distributed as dist
 
+from ..profiling.nvtx import profile_range
 from .process_mesh import ProcessMesh
 from .spatial_partition import SpatialPartition
 
@@ -48,6 +49,7 @@ def _stable_order(owners: torch.Tensor, keys: torch.Tensor) -> torch.Tensor:
     return order
 
 
+@profile_range("P4 contact routing")
 def route_contacts(
     coordinates: torch.Tensor,
     keys: torch.Tensor,

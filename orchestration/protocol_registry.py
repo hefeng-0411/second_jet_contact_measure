@@ -32,17 +32,36 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def verify_prior_state(root: str | Path) -> PriorStateVerification:
+def verify_prior_state(
+    root: str | Path,
+    protocol6_transaction_id: str | None = None,
+) -> PriorStateVerification:
     project = Path(root).resolve()
     ledger_path = project / "EXECUTION_STATE.json"
     ledger = json.loads(ledger_path.read_text())
-    if ledger.get("completed_protocols") != [1, 2, 3, 4]:
-        raise RuntimeError("PROTOCOL STATE MISMATCH: completed_protocols")
-    if ledger.get("active_protocol") is not None:
-        raise RuntimeError("PROTOCOL STATE MISMATCH: active_protocol")
-    statuses = ledger.get("protocol_status", {})
-    if statuses != {str(number): "complete" for number in range(1, 5)}:
-        raise RuntimeError("PROTOCOL STATE MISMATCH: protocol_status")
+    protocol6_open = (
+        ledger.get("completed_protocols") == [1, 2, 3, 4, 5]
+        and ledger.get("active_protocol") == 6
+        and ledger.get("integrity_state") == "REFRACTOR_OPEN"
+    )
+    if protocol6_open:
+        from ..refactor.protocol6_transaction import authorize_runtime
+
+        transaction = authorize_runtime(
+            project,
+            protocol6_transaction_id,
+            purpose="Protocol 6 validation runtime",
+        )
+        if transaction is None:
+            raise RuntimeError("Protocol 6 transaction authorization is unavailable")
+    else:
+        if ledger.get("completed_protocols") != [1, 2, 3, 4]:
+            raise RuntimeError("PROTOCOL STATE MISMATCH: completed_protocols")
+        if ledger.get("active_protocol") is not None:
+            raise RuntimeError("PROTOCOL STATE MISMATCH: active_protocol")
+        statuses = ledger.get("protocol_status", {})
+        if statuses != {str(number): "complete" for number in range(1, 5)}:
+            raise RuntimeError("PROTOCOL STATE MISMATCH: protocol_status")
     observed_contracts = {
         str(number): sha256_file(
             project / "contracts" / f"protocol{number}_contract.json"
@@ -62,7 +81,7 @@ def verify_prior_state(root: str | Path) -> PriorStateVerification:
             mismatches.append(f"{relative}:missing")
         else:
             actual = sha256_file(path)
-            if actual != expected:
+            if actual != expected and not protocol6_open:
                 mismatches.append(f"{relative}:{actual}!={expected}")
     if mismatches:
         raise RuntimeError("PROTOCOL STATE MISMATCH: " + ";".join(mismatches))

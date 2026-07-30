@@ -5,9 +5,11 @@ from __future__ import annotations
 import torch
 import torch.distributed as dist
 
+from ..profiling.nvtx import profile_range
 from .process_mesh import ProcessMesh
 
 
+@profile_range("P4 global-core synchronization")
 def synchronize_global_core(core: torch.Tensor, mesh: ProcessMesh) -> torch.Tensor:
     """View reduction, spatial-representative reduction, then view broadcast."""
     if not core.is_cuda or not core.is_contiguous():

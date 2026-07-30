@@ -1,0 +1,12 @@
+{
+  "extension": "/mnt/sda/hf/MVG/Base/MeshFleet/second_jet_contact_measure/build/lib.linux-x86_64-cpython-310/second_jet_contact_measure/kernels/_C.cpython-310-x86_64-linux-gnu.so",
+  "extension_sha256": "cb6c6477b49aad59f1003ec4ea405dc5d15431bf0a4269a9f37201e337e68d57",
+  "required_protocol5_members_present": true,
+  "sm_80": true,
+  "sm_86": true,
+  "status": "passed",
+  "wheel": "/mnt/sda/hf/MVG/Base/MeshFleet/second_jet_contact_measure/dist/second_jet_contact_measure-0.6.0-cp310-cp310-linux_x86_64.whl",
+  "wheel_bytes": 839493,
+  "wheel_member_count": 461,
+  "wheel_sha256": "d82844fd8d9866becd37577b26a10b2e2ef4caee90a76e99a1899efe3397501b"
+}

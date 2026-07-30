@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 import torch
 
+from ..profiling.nvtx import profile_range
 from ..energy.total import EnergyContext, TotalEnergy, first_variation
 from ..metriplectic.operator import MetriplecticOperator
 from .gmres import GMRESResult, gmres
@@ -69,6 +70,7 @@ def initial_predictor(
     ).masked()
 
 
+@profile_range("P3 Newton")
 def implicit_newton_step(
     state_minus: StructuredState,
     time_step: torch.Tensor | float,

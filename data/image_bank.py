@@ -7,6 +7,8 @@ from pathlib import Path
 
 import numpy as np
 import torch
+
+from ..profiling.nvtx import profile_range
 from PIL import Image
 
 from ..errors import ArtifactSchemaError, PinnedMemoryError
@@ -66,6 +68,7 @@ def scan_image_validity_mask(
     return validity.contiguous()
 
 
+@profile_range("P1 decode")
 def decode_image_bank(
     directory: Path,
     expected_frames: int,
@@ -135,6 +138,7 @@ def decode_conditioning_image_bank(
     return decode_image_bank(directory, expected_frames, (1024, 1024))
 
 
+@profile_range("P1 H2D")
 def transfer_view_slab(
     bank: ImageBank,
     indices: torch.Tensor,

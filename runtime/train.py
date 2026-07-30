@@ -27,6 +27,7 @@ def main() -> None:
     parser.add_argument("--max-batch-size", type=int)
     parser.add_argument("--memory-target-fraction", type=float)
     parser.add_argument("--memory-reserve-gib", type=float)
+    parser.add_argument("--protocol6-refactor-transaction")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     config = load_protocol5_config(args.config)
@@ -44,7 +45,11 @@ def main() -> None:
     if overrides:
         config = replace(config, **overrides)
         config.validate()
-    engine = Protocol5Engine.create(root, config)
+    engine = Protocol5Engine.create(
+        root,
+        config,
+        protocol6_transaction_id=args.protocol6_refactor_transaction,
+    )
     from ..config.paths import PathConfig
     from ..data.artifact_schema import discover_artifact_schema
     from ..data.uid_manifest import build_uid_manifest

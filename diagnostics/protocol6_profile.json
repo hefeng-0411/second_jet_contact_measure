@@ -1,0 +1,663 @@
+{
+  "allocation_ranking": [
+    {
+      "count": 48,
+      "name": "cudaHostRegister",
+      "time_percent": 1.0,
+      "total_time_ns": 71455450
+    },
+    {
+      "count": 15,
+      "name": "cudaHostAlloc",
+      "time_percent": 0.9,
+      "total_time_ns": 63414109
+    },
+    {
+      "count": 43,
+      "name": "cudaFree",
+      "time_percent": 0.4,
+      "total_time_ns": 29347073
+    },
+    {
+      "count": 12,
+      "name": "cudaFreeHost",
+      "time_percent": 0.3,
+      "total_time_ns": 22715682
+    },
+    {
+      "count": 44,
+      "name": "cudaMalloc",
+      "time_percent": 0.1,
+      "total_time_ns": 3647271
+    }
+  ],
+  "communication_time_ranking": [
+    {
+      "count": 12,
+      "name": "ncclDevKernel_AllReduce_Sum_u8_RING_LL(ncclDevComm *, unsigned long, ncclWork *)",
+      "time_percent": 86.1,
+      "total_time_ns": 3792312936
+    },
+    {
+      "count": 36,
+      "name": "ncclDevKernel_AllReduce_Sum_f32_RING_LL(ncclDevComm *, unsigned long, ncclWork *)",
+      "time_percent": 6.6,
+      "total_time_ns": 291969725
+    },
+    {
+      "count": 2,
+      "name": "ncclDevKernel_AllReduce_Sum_f64_RING_LL(ncclDevComm *, unsigned long, ncclWork *)",
+      "time_percent": 0.1,
+      "total_time_ns": 3008500
+    }
+  ],
+  "cpu_stall_ranking": [
+    {
+      "count": 843,
+      "name": "pthread_cond_timedwait",
+      "time_percent": 43.4,
+      "total_time_ns": 181210261803
+    },
+    {
+      "count": 540,
+      "name": "poll",
+      "time_percent": 23.4,
+      "total_time_ns": 97830546300
+    },
+    {
+      "count": 325,
+      "name": "pthread_cond_wait",
+      "time_percent": 15.1,
+      "total_time_ns": 63069296026
+    },
+    {
+      "count": 23,
+      "name": "sem_wait",
+      "time_percent": 6.0,
+      "total_time_ns": 25210493398
+    },
+    {
+      "count": 150,
+      "name": "select",
+      "time_percent": 3.6,
+      "total_time_ns": 15021952983
+    },
+    {
+      "count": 23,
+      "name": "sem_timedwait",
+      "time_percent": 3.6,
+      "total_time_ns": 14968022889
+    },
+    {
+      "count": 156,
+      "name": "epoll_wait",
+      "time_percent": 2.8,
+      "total_time_ns": 11898516039
+    },
+    {
+      "count": 16,
+      "name": "futex",
+      "time_percent": 0.5,
+      "total_time_ns": 2094519542
+    },
+    {
+      "count": 42,
+      "name": "pthread_join",
+      "time_percent": 0.5,
+      "total_time_ns": 2023835433
+    },
+    {
+      "count": 82,
+      "name": "nanosleep",
+      "time_percent": 0.4,
+      "total_time_ns": 1759687020
+    },
+    {
+      "count": 3539,
+      "name": "ioctl",
+      "time_percent": 0.2,
+      "total_time_ns": 656405628
+    },
+    {
+      "count": 52,
+      "name": "fsync",
+      "time_percent": 0.1,
+      "total_time_ns": 619317533
+    },
+    {
+      "count": 9271,
+      "name": "usleep",
+      "time_percent": 0.1,
+      "total_time_ns": 512106018
+    },
+    {
+      "count": 7009,
+      "name": "read",
+      "time_percent": 0.0,
+      "total_time_ns": 180420219
+    },
+    {
+      "count": 325,
+      "name": "fopen",
+      "time_percent": 0.0,
+      "total_time_ns": 147902683
+    },
+    {
+      "count": 2143,
+      "name": "accept",
+      "time_percent": 0.0,
+      "total_time_ns": 142104952
+    },
+    {
+      "count": 257,
+      "name": "waitpid",
+      "time_percent": 0.0,
+      "total_time_ns": 89347638
+    },
+    {
+      "count": 387,
+      "name": "sleep",
+      "time_percent": 0.0,
+      "total_time_ns": 54305075
+    },
+    {
+      "count": 1,
+      "name": "dup",
+      "time_percent": 0.0,
+      "total_time_ns": 47954502
+    },
+    {
+      "count": 28,
+      "name": "fallocate",
+      "time_percent": 0.0,
+      "total_time_ns": 39945507
+    },
+    {
+      "count": 90,
+      "name": "open",
+      "time_percent": 0.0,
+      "total_time_ns": 37106695
+    },
+    {
+      "count": 8,
+      "name": "pthread_mutex_lock",
+      "time_percent": 0.0,
+      "total_time_ns": 30952019
+    },
+    {
+      "count": 103,
+      "name": "munmap",
+      "time_percent": 0.0,
+      "total_time_ns": 30505581
+    },
+    {
+      "count": 784,
+      "name": "recv",
+      "time_percent": 0.0,
+      "total_time_ns": 28129730
+    },
+    {
+      "count": 6926,
+      "name": "open64",
+      "time_percent": 0.0,
+      "total_time_ns": 22756691
+    },
+    {
+      "count": 4,
+      "name": "fork",
+      "time_percent": 0.0,
+      "total_time_ns": 21006710
+    },
+    {
+      "count": 118,
+      "name": "mmap",
+      "time_percent": 0.0,
+      "total_time_ns": 17090697
+    },
+    {
+      "count": 5,
+      "name": "pthread_rwlock_wrlock",
+      "time_percent": 0.0,
+      "total_time_ns": 14922017
+    },
+    {
+      "count": 551,
+      "name": "send",
+      "time_percent": 0.0,
+      "total_time_ns": 12283194
+    },
+    {
+      "count": 124,
+      "name": "pthread_create",
+      "time_percent": 0.0,
+      "total_time_ns": 11821887
+    }
+  ],
+  "gpu_memory_operation_size": [
+    {
+      "Avg (MB)": "0.001",
+      "Count": "18920",
+      "Max (MB)": "0.025",
+      "Med (MB)": "0.000",
+      "Min (MB)": "0.000",
+      "Operation": "[CUDA memcpy DtoD]",
+      "StdDev (MB)": "0.001",
+      "Total (MB)": "11.416"
+    },
+    {
+      "Avg (MB)": "0.026",
+      "Count": "394",
+      "Max (MB)": "3.539",
+      "Med (MB)": "0.000",
+      "Min (MB)": "0.000",
+      "Operation": "[CUDA memcpy HtoD]",
+      "StdDev (MB)": "0.259",
+      "Total (MB)": "10.059"
+    },
+    {
+      "Avg (MB)": "0.000",
+      "Count": "1792",
+      "Max (MB)": "0.262",
+      "Med (MB)": "0.000",
+      "Min (MB)": "0.000",
+      "Operation": "[CUDA memcpy DtoH]",
+      "StdDev (MB)": "0.006",
+      "Total (MB)": "0.343"
+    },
+    {
+      "Avg (MB)": "0.000",
+      "Count": "768",
+      "Max (MB)": "0.016",
+      "Med (MB)": "0.000",
+      "Min (MB)": "0.000",
+      "Operation": "[CUDA memset]",
+      "StdDev (MB)": "0.001",
+      "Total (MB)": "0.065"
+    }
+  ],
+  "gpu_memory_operation_time": [
+    {
+      "Avg (ns)": "1986.2",
+      "Count": "18920",
+      "Max (ns)": "2495",
+      "Med (ns)": "1984.0",
+      "Min (ns)": "1856",
+      "Operation": "[CUDA memcpy DtoD]",
+      "StdDev (ns)": "59.5",
+      "Time (%)": "91.6",
+      "Total Time (ns)": "37579149"
+    },
+    {
+      "Avg (ns)": "983.9",
+      "Count": "1792",
+      "Max (ns)": "11617",
+      "Med (ns)": "960.0",
+      "Min (ns)": "896",
+      "Operation": "[CUDA memcpy DtoH]",
+      "StdDev (ns)": "261.8",
+      "Time (%)": "4.3",
+      "Total Time (ns)": "1763184"
+    },
+    {
+      "Avg (ns)": "2617.3",
+      "Count": "394",
+      "Max (ns)": "275139",
+      "Med (ns)": "832.0",
+      "Min (ns)": "768",
+      "Operation": "[CUDA memcpy HtoD]",
+      "StdDev (ns)": "18721.4",
+      "Time (%)": "2.5",
+      "Total Time (ns)": "1031208"
+    },
+    {
+      "Avg (ns)": "856.9",
+      "Count": "768",
+      "Max (ns)": "2720",
+      "Med (ns)": "832.0",
+      "Min (ns)": "768",
+      "Operation": "[CUDA memset]",
+      "StdDev (ns)": "158.0",
+      "Time (%)": "1.6",
+      "Total Time (ns)": "658089"
+    }
+  ],
+  "gpu_sampling": {
+    "dram_activity": "unavailable_on_RTX_A6000_GPM",
+    "hardware_gpm_counters_available": false,
+    "per_gpu": {
+      "0": {
+        "fb": {
+          "maximum": null,
+          "mean": null,
+          "standard_deviation": null
+        },
+        "mem": {
+          "maximum": null,
+          "mean": null,
+          "standard_deviation": null
+        },
+        "pwr": {
+          "maximum": null,
+          "mean": null,
+          "standard_deviation": null
+        },
+        "rxpci": {
+          "maximum": null,
+          "mean": null,
+          "standard_deviation": null
+        },
+        "sm": {
+          "maximum": null,
+          "mean": null,
+          "standard_deviation": null
+        },
+        "txpci": {
+          "maximum": null,
+          "mean": null,
+          "standard_deviation": null
+        }
+      },
+      "1": {
+        "fb": {
+          "maximum": null,
+          "mean": null,
+          "standard_deviation": null
+        },
+        "mem": {
+          "maximum": null,
+          "mean": null,
+          "standard_deviation": null
+        },
+        "pwr": {
+          "maximum": null,
+          "mean": null,
+          "standard_deviation": null
+        },
+        "rxpci": {
+          "maximum": null,
+          "mean": null,
+          "standard_deviation": null
+        },
+        "sm": {
+          "maximum": null,
+          "mean": null,
+          "standard_deviation": null
+        },
+        "txpci": {
+          "maximum": null,
+          "mean": null,
+          "standard_deviation": null
+        }
+      }
+    },
+    "samples": 30,
+    "sm_occupancy": "unavailable_on_RTX_A6000_GPM",
+    "tensor_activity": "unavailable_on_RTX_A6000_GPM"
+  },
+  "io_stall_ranking": [
+    {
+      "maximum": 9.4683404469979,
+      "mean": 5.549787507246947,
+      "median": 6.238895970491285,
+      "minimum": 0.25301764100731816,
+      "name": "checkpoint publication",
+      "samples": [
+        6.038601573993219,
+        9.4683404469979,
+        6.439190366989351,
+        0.25301764100731816
+      ],
+      "standard_deviation": 3.3331968437335804
+    },
+    {
+      "maximum": 5.2761525599926244,
+      "mean": 3.6705071072465216,
+      "median": 4.606400511001993,
+      "minimum": 0.1930748469894752,
+      "name": "asset output write",
+      "samples": [
+        4.808159478008747,
+        4.40464154399524,
+        5.2761525599926244,
+        0.1930748469894752
+      ],
+      "standard_deviation": 2.031245845074024
+    }
+  ],
+  "kernel_time_ranking": [
+    {
+      "count": 12,
+      "name": "ncclDevKernel_AllReduce_Sum_u8_RING_LL(ncclDevComm *, unsigned long, ncclWork *)",
+      "time_percent": 86.1,
+      "total_time_ns": 3792312936
+    },
+    {
+      "count": 36,
+      "name": "ncclDevKernel_AllReduce_Sum_f32_RING_LL(ncclDevComm *, unsigned long, ncclWork *)",
+      "time_percent": 6.6,
+      "total_time_ns": 291969725
+    },
+    {
+      "count": 24370,
+      "name": "void at::native::vectorized_elementwise_kernel<(int)4, at::native::FillFunctor<float>, at::detail::Array<char *, (int)1>>(int, T2, T3)",
+      "time_percent": 1.0,
+      "total_time_ns": 45118290
+    },
+    {
+      "count": 13073,
+      "name": "void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(at::TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+      "time_percent": 0.7,
+      "total_time_ns": 30940818
+    },
+    {
+      "count": 14166,
+      "name": "void at::native::vectorized_elementwise_kernel<(int)4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float>>, at::detail::Array<char *, (int)2>>(int, T2, T3)",
+      "time_percent": 0.6,
+      "total_time_ns": 28203735
+    },
+    {
+      "count": 12720,
+      "name": "void at::native::vectorized_elementwise_kernel<(int)4, at::native::CUDAFunctor_add<float>, at::detail::Array<char *, (int)3>>(int, T2, T3)",
+      "time_percent": 0.6,
+      "total_time_ns": 25776396
+    },
+    {
+      "count": 8241,
+      "name": "void at::native::vectorized_elementwise_kernel<(int)4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float>>, at::detail::Array<char *, (int)3>>(int, T2, T3)",
+      "time_percent": 0.4,
+      "total_time_ns": 16729529
+    },
+    {
+      "count": 4603,
+      "name": "void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<float>>(at::TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+      "time_percent": 0.3,
+      "total_time_ns": 11271194
+    },
+    {
+      "count": 3956,
+      "name": "void <unnamed>::elementwise_kernel_with_index<int, at::native::arange_cuda_out(const c10::Scalar &, const c10::Scalar &, const c10::Scalar &, at::Tensor &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 4)]::operator ()() const::[lambda(long) (instance 1)]>(T1, T2, function_traits<T2>::result_type *)",
+      "time_percent": 0.2,
+      "total_time_ns": 7518764
+    },
+    {
+      "count": 2052,
+      "name": "void at::native::unrolled_elementwise_kernel<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float>>, at::detail::Array<char *, (int)3>, TrivialOffsetCalculator<(int)2, unsigned int>, TrivialOffsetCalculator<(int)1, unsigned int>, at::native::memory::LoadWithCast<(int)2>, at::native::memory::StoreWithCast<(int)1>>(int, T1, T2, T3, T4, T5, T6)",
+      "time_percent": 0.2,
+      "total_time_ns": 7483543
+    },
+    {
+      "count": 3625,
+      "name": "void at::native::vectorized_elementwise_kernel<(int)4, at::native::CUDAFunctor_add<float>, at::detail::Array<char *, (int)3>>(int, T2, T3)",
+      "time_percent": 0.2,
+      "total_time_ns": 7460248
+    },
+    {
+      "count": 336,
+      "name": "void kernel<getrf_wo_pivot_params_<float, (int)0, (int)128, (int)32, (int)32, (int)32, (int)4, (int)1, (int)1>>(int, int, void *, int, void *, int, int, int, int, int *)",
+      "time_percent": 0.2,
+      "total_time_ns": 7362096
+    },
+    {
+      "count": 3927,
+      "name": "void at::native::vectorized_elementwise_kernel<(int)4, at::native::FillFunctor<float>, at::detail::Array<char *, (int)1>>(int, T2, T3)",
+      "time_percent": 0.2,
+      "total_time_ns": 7255728
+    },
+    {
+      "count": 2800,
+      "name": "void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float>>>(at::TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+      "time_percent": 0.1,
+      "total_time_ns": 6490534
+    },
+    {
+      "count": 3215,
+      "name": "void at::native::vectorized_elementwise_kernel<(int)4, at::native::neg_kernel_cuda(at::TensorIteratorBase &)::[lambda() (instance 2)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], at::detail::Array<char *, (int)2>>(int, T2, T3)",
+      "time_percent": 0.1,
+      "total_time_ns": 6416468
+    },
+    {
+      "count": 2886,
+      "name": "void at::native::vectorized_elementwise_kernel<(int)4, void at::native::compare_scalar_kernel<long>(at::TensorIteratorBase &, at::native::<unnamed>::OpType, T1)::[lambda(long) (instance 1)], at::detail::Array<char *, (int)2>>(int, T2, T3)",
+      "time_percent": 0.1,
+      "total_time_ns": 5988029
+    },
+    {
+      "count": 1680,
+      "name": "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4>>(T3)",
+      "time_percent": 0.1,
+      "total_time_ns": 5051498
+    },
+    {
+      "count": 1838,
+      "name": "void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float>>>(at::TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+      "time_percent": 0.1,
+      "total_time_ns": 4342312
+    },
+    {
+      "count": 2072,
+      "name": "void at::native::vectorized_elementwise_kernel<(int)4, void at::native::<unnamed>::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase &, T2)::[lambda(float) (instance 1)], at::detail::Array<char *, (int)2>>(int, T2, T3)",
+      "time_percent": 0.1,
+      "total_time_ns": 4130920
+    },
+    {
+      "count": 1976,
+      "name": "void at::native::vectorized_elementwise_kernel<(int)4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float>>, at::detail::Array<char *, (int)2>>(int, T2, T3)",
+      "time_percent": 0.1,
+      "total_time_ns": 3990842
+    },
+    {
+      "count": 1443,
+      "name": "void at::native::elementwise_kernel<(int)128, (int)4, void at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 11)]::operator ()() const::[lambda(bool) (instance 1)]>(at::TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+      "time_percent": 0.1,
+      "total_time_ns": 3984688
+    },
+    {
+      "count": 2,
+      "name": "ncclDevKernel_AllReduce_Sum_f64_RING_LL(ncclDevComm *, unsigned long, ncclWork *)",
+      "time_percent": 0.1,
+      "total_time_ns": 3008500
+    },
+    {
+      "count": 1452,
+      "name": "void at::native::vectorized_elementwise_kernel<(int)4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float>>, at::detail::Array<char *, (int)3>>(int, T2, T3)",
+      "time_percent": 0.1,
+      "total_time_ns": 2988344
+    },
+    {
+      "count": 962,
+      "name": "void at::native::elementwise_kernel<(int)128, (int)4, void at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<bool, bool, bool, at::native::BitwiseAndFunctor<bool>>>(at::TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+      "time_percent": 0.1,
+      "total_time_ns": 2467093
+    },
+    {
+      "count": 1018,
+      "name": "void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<void at::native::<unnamed>::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase &, T2)::[lambda(float) (instance 1)]>(at::TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+      "time_percent": 0.1,
+      "total_time_ns": 2451877
+    },
+    {
+      "count": 1210,
+      "name": "void at::native::vectorized_elementwise_kernel<(int)4, at::native::CUDAFunctorOnSelf_add<float>, at::detail::Array<char *, (int)2>>(int, T2, T3)",
+      "time_percent": 0.1,
+      "total_time_ns": 2432851
+    },
+    {
+      "count": 672,
+      "name": "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4>>(T3)",
+      "time_percent": 0.0,
+      "total_time_ns": 2153832
+    },
+    {
+      "count": 762,
+      "name": "void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float>>>(at::TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+      "time_percent": 0.0,
+      "total_time_ns": 1912478
+    },
+    {
+      "count": 314,
+      "name": "ampere_sgemm_128x128_nt",
+      "time_percent": 0.0,
+      "total_time_ns": 1897743
+    },
+    {
+      "count": 486,
+      "name": "void at::native::triu_tril_kernel<float, int, (bool)0, (int)2, (bool)0>(at::cuda::detail::TensorInfo<T1, T2>, at::cuda::detail::TensorInfo<const T1, T2>, long, long, T2)",
+      "time_percent": 0.0,
+      "total_time_ns": 1717684
+    }
+  ],
+  "mode": "strict_deterministic",
+  "ncu_hardware_counter_status": "counter_permission_denied",
+  "sources": {
+    "baseline": "/mnt/sda/hf/MVG/Base/MeshFleet/second_jet_contact_measure/diagnostics/protocol6_baseline_manifest.json",
+    "dmon": "/mnt/sda/hf/MVG/Base/MeshFleet/second_jet_contact_measure/diagnostics/protocol6_baseline_dmon.csv",
+    "ncu_log": "/mnt/sda/hf/MVG/Base/MeshFleet/second_jet_contact_measure/diagnostics/protocol6_baseline_ncu_p2.csv",
+    "nsys_report": "/mnt/sda/hf/MVG/Base/MeshFleet/second_jet_contact_measure/diagnostics/protocol6_baseline_nsys_2gpu.nsys-rep"
+  },
+  "status": "passed",
+  "synchronization_ranking": [
+    {
+      "count": 2166,
+      "name": "cudaStreamSynchronize",
+      "time_percent": 58.5,
+      "total_time_ns": 4073018906
+    },
+    {
+      "count": 311,
+      "name": "cudaStreamWaitEvent",
+      "time_percent": 0.0,
+      "total_time_ns": 727442
+    },
+    {
+      "count": 45,
+      "name": "cudaDeviceSynchronize",
+      "time_percent": 0.0,
+      "total_time_ns": 304009
+    }
+  ],
+  "transaction_id": "p6-5b93f9e36fa3-fed97e053b2c",
+  "verified_bottlenecks": [
+    {
+      "baseline_seconds": 1.3040216672488896,
+      "evidence": "P1 load mean exceeded one second and repeated full manifest/schema discovery was present on each batch path",
+      "id": "P1_MANIFEST_RESCAN"
+    },
+    {
+      "evidence": "Nsight CUDA API summary",
+      "id": "CUDA_LAUNCH_AND_SYNC",
+      "kernel_launch_calls": 138956,
+      "stream_synchronize_seconds": 4.074050357
+    },
+    {
+      "asset_write_standard_deviation_seconds": 2.031245845074024,
+      "checkpoint_standard_deviation_seconds": 3.3331968437335804,
+      "evidence": "repeated physical checkpoint and extraction writes",
+      "id": "HOST_IO_VARIANCE"
+    },
+    {
+      "evidence": "Nsight NCCL kernels accumulated while ranks waited at host-side synchronization points",
+      "id": "RANK_WAIT_IN_NCCL",
+      "nccl_kernel_seconds": 4.087291161
+    }
+  ]
+}

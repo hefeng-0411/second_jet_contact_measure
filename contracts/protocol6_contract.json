@@ -1,0 +1,224 @@
+{
+  "a100_migration_contract": {
+    "bf16_correctness": "covered by inherited mixed-precision parity tests",
+    "checkpoint_reshardability": "world-size-independent intersecting-slice reader",
+    "cuda_architectures": [
+      "sm_80",
+      "sm_86"
+    ],
+    "device_count": "selected by CUDA_VISIBLE_DEVICES and torchrun",
+    "gpu_model_hardcoding": false,
+    "memory_budget": "configured from collective minimum cudaMemGetInfo",
+    "nccl_compatible": true,
+    "process_grid": "runtime configurable",
+    "throughput_claim": "unmeasured",
+    "topology_discovery": "runtime process-mesh construction"
+  },
+  "a6000_validation_matrix": {
+    "2_gpu_final": {
+      "elapsed_seconds": 4.700583101992379,
+      "mode": "strict_deterministic",
+      "report": "diagnostics/protocol6_final_2gpu.json",
+      "status": "passed"
+    },
+    "3_gpu_baseline": {
+      "mode": "strict_deterministic",
+      "report": "diagnostics/protocol6_baseline_3gpu_repeat1.json",
+      "status": "passed"
+    },
+    "4_gpu_baseline": {
+      "mode": "strict_deterministic",
+      "report": "diagnostics/protocol6_baseline_4gpu_repeat1.json",
+      "status": "passed"
+    },
+    "final_3_and_4_gpu_note": "not rerun because GPUs 2 and 3 were externally occupied at final validation time"
+  },
+  "asynchronous_io_contract": {
+    "bounded_queues": true,
+    "implementation": "runtime/async_pipeline.py",
+    "ordering": "submission order",
+    "retained_default": false,
+    "screening_status": "parity passed; no isolated physical speedup established"
+  },
+  "authorized_hash_override_scope": {
+    "global_disable_environment_variable": false,
+    "identifier": "p6-5b93f9e36fa3-fed97e053b2c",
+    "scope": "only paths enumerated by refactor/protocol6_transaction.json",
+    "verification": "base hash or registered current hash required for every base source"
+  },
+  "baseline_manifest": {
+    "mode": "strict_deterministic",
+    "path": "diagnostics/protocol6_baseline_manifest.json",
+    "sha256": "e6c71124aecdee2e1aa10bcde0c47b41de529bf83d867992f4f7ac5ea1a916c2",
+    "uid_count": 1357
+  },
+  "communication_fusion_contract": {
+    "collective_order": "deterministic tensor order",
+    "implementation": "optimization/collective_fusion.py",
+    "retained_default": false,
+    "screening_status": "pack/unpack exact; stable wall-time improvement not established"
+  },
+  "contract": "protocol6_apex_refactor",
+  "cuda_graph_contract": {
+    "dynamic_shapes": "shape-bucketed only",
+    "eager_reference_required": true,
+    "implementation": "runtime/cuda_graphs.py",
+    "retained_default": false,
+    "strict_deterministic_mode": "eager"
+  },
+  "evaluation_contract": {
+    "coordinate_chart": "anisotropic_bounding_box_xi",
+    "metric_state_updates": 0,
+    "paired_quality_deltas": {
+      "LPIPS": 0.0,
+      "PSNR": 0.0,
+      "SSIM": 0.0
+    },
+    "production_entrypoint_during_refactor_open": "rejected",
+    "view_manifolds": "independent conditioning and evaluation cameras"
+  },
+  "extraction_refinement_contract": {
+    "adaptive_implementation": "optimization/extraction_refinement.py",
+    "asset_schema": "Protocol 5 unchanged",
+    "coordinate_retrofit": "Protocol 5 unchanged",
+    "mesh_validity_required": true,
+    "retained_default": false,
+    "screening_status": "deterministic geometry checks passed; no end-to-end quality gain established"
+  },
+  "memory_arena_contract": {
+    "categories": [
+      "communication",
+      "solver",
+      "evaluation",
+      "extraction"
+    ],
+    "implementation": "runtime/buffer_arena.py",
+    "lifetime": "explicit acquire/release",
+    "retained_default": false,
+    "screening_status": "allocation and lifetime parity passed; no physical memory reduction established"
+  },
+  "performance_gates": {
+    "default_retention": "at least five-percent time reduction, ten-percent peak-memory reduction, ten-percent HVP reduction, or verified quality improvement",
+    "measured_retained_change": {
+      "baseline_P1_seconds": 1.3040216672488896,
+      "final_P1_seconds": 0.19105845999729354,
+      "relative_reduction": 0.8534852105637386
+    },
+    "mode": "strict_deterministic",
+    "noise_policy": "repeat measurements and retain only stable causal improvements",
+    "required_no_regressions": [
+      "NaN or Inf",
+      "convergence",
+      "contract compatibility",
+      "checkpoint compatibility",
+      "evaluation leakage",
+      "coordinate chart",
+      "asset schema"
+    ]
+  },
+  "preconditioner_contract": {
+    "baseline": "frozen local block-Jacobi",
+    "candidate": "symmetric positive two-level action",
+    "implementation": "optimization/multilevel_preconditioner.py",
+    "retained_default": false,
+    "screening_status": "symmetry and positivity passed; baseline GMRES count was zero"
+  },
+  "prior_contract_hashes": {
+    "1": "4c36c09c2bf9edcec76d2b47a3afad869b721cf951a69d14767d13c3a469d33d",
+    "2": "7c3d30e1209bca07402e89ce36542793094fad7aaf1cf5f70f361e689ece4c2f",
+    "3": "ca11098f897d2e5bfa760c2fe683972021bdeba7471d9ff2fd31b26ab7b8fb3a",
+    "4": "62b83d12a590c36668c48c5540847e6fa5e018a924340fa0a2ec87cc9c372ca4",
+    "5": "9ca84f8073bcdfaa8cbbd37d2f8ef2150e56b472dc2d37b739cb8bcaf70f241f"
+  },
+  "profiling_contract": {
+    "direct_instrumentation": [
+      "torch.profiler",
+      "CUDA events",
+      "NVTX",
+      "torch.cuda.memory_stats",
+      "nvidia-smi dmon",
+      "Nsight Systems"
+    ],
+    "hardware_counter_status": "ERR_NVGPUCTRPERM",
+    "profile_report": "diagnostics/protocol6_profile.json",
+    "profile_sha256": "85cdeafbb7006da4abe17609416ce2d70bd10b84e595ca97f152595d558862c6",
+    "required_range_registry": "profiling/nvtx.py"
+  },
+  "quadrature_refinement_contract": {
+    "accuracy_tolerance": 1e-05,
+    "implementation": "optimization/adaptive_quadrature.py",
+    "packing": "ray offsets plus contiguous depths and weights",
+    "retained_default": false,
+    "screening_status": "accuracy and determinism passed; inactive in measured default path"
+  },
+  "quality_gates": {
+    "asset_completeness": "unchanged active support, Gaussian mass range, mesh vertices, and mesh faces",
+    "bootstrap_confidence_interval": [
+      0.0,
+      0.0
+    ],
+    "failure_count": 0,
+    "fixed_uid_count": 1,
+    "improved_uid_count": 0,
+    "mean_delta": 0.0,
+    "median_delta": 0.0,
+    "mode": "strict_deterministic",
+    "regressed_uid_count": 0,
+    "standard_deviation": 0.0
+  },
+  "rank_adaptation_contract": {
+    "implementation": "optimization/tensor_ring_rank.py",
+    "ordering": "deterministic singular spectrum",
+    "retained_default": false,
+    "screening_status": "expansion parity passed; no quality/cost Pareto gain established"
+  },
+  "resealing_procedure": {
+    "atomic_contract_publication": "fsync staged files, rename, fsync directory",
+    "final_integrity_state": "REFACTOR_SEALED",
+    "final_source_ledger": "all tracked source/config/contract hashes",
+    "production_entrypoints_after_seal": true,
+    "validation_reports_required": true
+  },
+  "retained_algorithmic_changes": {
+    "P6-D01": {
+      "change": "bounded process-local deterministic caching of immutable artifact schema and UID manifest",
+      "files": [
+        "data/artifact_schema.py",
+        "data/uid_manifest.py"
+      ],
+      "quality_delta": 0.0,
+      "relative_P1_reduction": 0.8534852105637386,
+      "status": "retained"
+    }
+  },
+  "rollback_contract": {
+    "base_source_count": 285,
+    "manifest": "refactor/protocol6_transaction.json",
+    "restoration": "refactor/rollback.py restores exact snapshot bytes and removes registered additions",
+    "snapshot": "refactor/snapshots/p6-5b93f9e36fa3-fed97e053b2c"
+  },
+  "solver_refinement_contract": {
+    "adaptive_timestep_default": false,
+    "baseline_adjoint_residual": 3.753599861489043e-12,
+    "baseline_gmres_iterations": 0,
+    "baseline_implicit_residual": 2.005855392894773e-08,
+    "baseline_newton_iterations": 0,
+    "inexact_newton_default": false,
+    "mathematical_operator": "Protocol 3 unchanged"
+  },
+  "tensor_ring_gauge_contract": {
+    "acceptance_relative_contraction_error": 1e-06,
+    "implementation": "optimization/tensor_ring_gauge.py",
+    "method": "deterministic QR gauge balance",
+    "retained_default": false,
+    "screening_status": "contraction parity and conditioning passed; no active-path speedup established"
+  },
+  "transactional_refactor_state": {
+    "open_state": "REFRACTOR_OPEN",
+    "production_operations_while_open": "rejected",
+    "sealed_state": "REFACTOR_SEALED",
+    "transaction_id": "p6-5b93f9e36fa3-fed97e053b2c",
+    "validation_operations_while_open": "explicit transaction identifier required"
+  },
+  "version": 1
+}

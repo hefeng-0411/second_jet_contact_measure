@@ -7,6 +7,7 @@ from typing import Sequence
 
 import torch
 
+from ..profiling.nvtx import profile_range
 from ..anchors.feature_anchors import AnchorSet
 from ..basis.bspline import cubic_bspline_support
 from ..basis.bspline import BSplineSupport
@@ -30,6 +31,7 @@ class BasisMoments:
     mass: torch.Tensor
 
 
+@profile_range("P2 moment reduction")
 def stable_segmented_reduce(
     segment_ids: torch.Tensor,
     values: torch.Tensor,

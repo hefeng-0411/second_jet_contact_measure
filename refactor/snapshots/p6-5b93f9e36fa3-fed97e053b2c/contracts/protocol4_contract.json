@@ -1,0 +1,114 @@
+{
+  "contract": "protocol4_multi_gpu_sharding_halo_and_full_pipeline",
+  "contract_version": 1,
+  "prior_contracts": {
+    "protocol1_sha256": "4c36c09c2bf9edcec76d2b47a3afad869b721cf951a69d14767d13c3a469d33d",
+    "protocol2_sha256": "7c3d30e1209bca07402e89ce36542793094fad7aaf1cf5f70f361e689ece4c2f",
+    "protocol3_sha256": "ca11098f897d2e5bfa760c2fe683972021bdeba7471d9ff2fd31b26ab7b8fb3a"
+  },
+  "process_mesh": {
+    "interface": "second_jet_contact_measure.distributed.process_mesh.ProcessMesh",
+    "linear_rank": "g=g_x*G_v+g_v",
+    "supported_world_sizes": [2, 3, 4],
+    "group_creation": "all spatial groups followed by all view groups in identical global order",
+    "backend": "nccl",
+    "python_object_collectives": false
+  },
+  "spatial_partition": {
+    "interface": "second_jet_contact_measure.distributed.spatial_partition.SpatialPartition",
+    "factorization": "deterministic minimum surface-traffic proxy",
+    "ownership": "exact, nonoverlapping, gap-free floor partition",
+    "physical_layout": "[B,n_z,n_y,n_x,R1_pad]",
+    "storage_dtype": "torch.bfloat16",
+    "master_dtype": "torch.float32"
+  },
+  "view_partition": {
+    "interface": "second_jet_contact_measure.distributed.view_partition.ViewPartition",
+    "source": "conditioning views only",
+    "replicated_images_rays_or_jets": false,
+    "empty_shards_supported": true,
+    "evaluation_updates_state": false
+  },
+  "halo": {
+    "gather": "second_jet_contact_measure.distributed.halo_exchange.gather_halo",
+    "adjoint": "second_jet_contact_measure.distributed.halo_adjoint.scatter_halo_adjoint",
+    "width": 2,
+    "primal_order": ["x", "y", "z"],
+    "adjoint_order": ["z*", "y*", "x*"],
+    "faces_edges_corners": "propagated by staged face messages",
+    "transport": "torch.distributed.P2POp plus batch_isend_irecv",
+    "send_storage": "CUDA base-contiguous with innermost rank stride one",
+    "host_relay": false,
+    "steady_state_allocation": false,
+    "buffer_families": ["primal", "residual", "newton", "hvp", "adjoint", "preconditioned"]
+  },
+  "contact_routing": {
+    "interface": "second_jet_contact_measure.distributed.contact_routing.route_contacts",
+    "stable_key": ["g_x_owner", "batch", "view", "h", "w", "sample"],
+    "transport": "torch.distributed.all_to_all_single",
+    "count_exchange": "tensor all_to_all_single",
+    "payload": "structure of arrays tensors",
+    "remote_coefficient_lookup": false
+  },
+  "reductions": {
+    "view_statistics": "view-group SUM of compressed sufficient statistics only",
+    "global_cores": "view SUM, gv=0 spatial SUM, view broadcast",
+    "replicated_ownership": "gv=0 owns each spatial contribution; global rank zero owns replicated-core scalar contributions",
+    "images_pixels_rays_reduced": false
+  },
+  "distributed_solver": {
+    "jacobian": "second_jet_contact_measure.distributed.jacobian_actions.apply_distributed_F_plus",
+    "jacobian_adjoint": "second_jet_contact_measure.distributed.jacobian_actions.apply_distributed_F_plus_adjoint",
+    "gmres": "second_jet_contact_measure.distributed.distributed_solver.distributed_gmres",
+    "newton": "second_jet_contact_measure.distributed.distributed_solver.distributed_newton",
+    "global_decisions": true,
+    "dense_state_jacobian": false,
+    "collective_order_divergence": false
+  },
+  "streams": {
+    "compute": 1,
+    "halo": 1,
+    "routing": 1,
+    "event_dependencies": ["pack_complete_to_nccl", "receive_complete_to_boundary"],
+    "steady_state_global_synchronize": false
+  },
+  "checkpoint": {
+    "interface": "second_jet_contact_measure.runtime.checkpoint",
+    "schema_version": 1,
+    "canonical_spatial_storage": true,
+    "process_grid_independent": true,
+    "hardware_independent": true,
+    "reshard_on_load": true,
+    "serializes_halo_buffers": false,
+    "metadata": [
+      "protocol1 schema and chart",
+      "protocol2 basis and tensor-ring layout",
+      "protocol3 solver configuration",
+      "protocol4 process mesh",
+      "optimizer state when enabled",
+      "execution ledger hash",
+      "four contract hashes"
+    ]
+  },
+  "launch": {
+    "entrypoint": "second_jet_contact_measure.runtime.launch",
+    "launcher": "python -m torch.distributed.run",
+    "framework_wrappers": false,
+    "configurations": [
+      "a6000_2gpu",
+      "a6000_3gpu",
+      "a6000_4gpu",
+      "a100_2gpu",
+      "a100_3gpu",
+      "a100_4gpu"
+    ]
+  },
+  "a100_migration": {
+    "configuration_only": true,
+    "compiled_architecture": "sm_80",
+    "equations_changed": false,
+    "checkpoint_schema_changed": false,
+    "communication_semantics_changed": false,
+    "throughput_claim": "unmeasured"
+  }
+}

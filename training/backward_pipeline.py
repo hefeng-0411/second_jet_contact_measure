@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 import torch
 
+from ..profiling.nvtx import profile_range
 from ..energy.total import EnergyContext, TotalEnergy, first_variation
 from ..metriplectic.operator import MetriplecticOperator
 from ..solver.implicit_adjoint import implicit_adjoint
@@ -21,6 +22,7 @@ class BackwardResult:
     adjoint_residuals: tuple[float]
 
 
+@profile_range("P5 backward")
 def implicit_backward(
     forward: ForwardResult,
     *,

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 import torch
 
+from ..profiling.nvtx import profile_range
 
 @dataclass(frozen=True)
 class ObjectiveConfig:
@@ -41,6 +42,7 @@ class TrainingObjective:
     valid_state_count: torch.Tensor
 
 
+@profile_range("P5 loss")
 def assemble_objective(
     terminal_energy: torch.Tensor,
     path_energies: list[torch.Tensor] | tuple[torch.Tensor],

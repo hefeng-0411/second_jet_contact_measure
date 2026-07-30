@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 import torch
 
+from ..profiling.nvtx import profile_range
 from .dissipation import apply_m as dissipative_action
 from .skew import apply_j as skew_action
 from .skew import apply_j_adjoint as skew_adjoint_action
@@ -41,6 +42,7 @@ class MetriplecticOperator:
         self.config = config or OperatorConfig()
         self.config.validate()
 
+    @profile_range("P3 J action")
     def apply_J(
         self, state: StructuredState, vector: StructuredState
     ) -> StructuredState:
@@ -51,6 +53,7 @@ class MetriplecticOperator:
     ) -> StructuredState:
         return skew_adjoint_action(state, vector, self.config.skew_scale)
 
+    @profile_range("P3 M action")
     def apply_M(
         self, state: StructuredState, vector: StructuredState
     ) -> StructuredState:

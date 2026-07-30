@@ -32,6 +32,7 @@ def main() -> None:
     parser.add_argument("--uid")
     parser.add_argument("--run-root", required=True)
     parser.add_argument("--report", required=True)
+    parser.add_argument("--protocol6-refactor-transaction")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     config = replace(
@@ -39,7 +40,11 @@ def main() -> None:
         auto_tune_memory=False,
     )
     run_root = Path(args.run_root)
-    engine = Protocol5Engine.create(root, config)
+    engine = Protocol5Engine.create(
+        root,
+        config,
+        protocol6_transaction_id=args.protocol6_refactor_transaction,
+    )
     schema = discover_artifact_schema(PathConfig.from_sources().dataset_root)
     manifest = build_uid_manifest(schema)
     uid = args.uid or manifest.entries[0].uid
@@ -130,6 +135,37 @@ def main() -> None:
             "metrics": metrics,
             "extraction": extraction,
             "training_timings": output.timings,
+            "training_objective": {
+                "terminal": float(output.objective.terminal.detach()),
+                "path": float(output.objective.path.detach()),
+                "residual": float(output.objective.residual.detach()),
+                "chain": float(output.objective.chain.detach()),
+                "skew": float(output.objective.skew.detach()),
+                "total": float(output.objective.total.detach()),
+            },
+            "solver": {
+                "newton_iterations": [
+                    solve.iterations for solve in output.forward.solves
+                ],
+                "gmres_iterations": [
+                    sum(item.gmres_iterations for item in solve.history)
+                    for solve in output.forward.solves
+                ],
+                "accepted_step_sizes": [
+                    [item.step_scale for item in solve.history]
+                    for solve in output.forward.solves
+                ],
+                "implicit_residuals": [
+                    solve.residual_norm for solve in output.forward.solves
+                ],
+                "terminal_energy": (
+                    float(output.forward.path_energies[-1].detach())
+                ),
+                "adjoint_residuals": list(
+                    output.backward.adjoint_residuals
+                ),
+            },
+            "gradient_norm": output.optimizer_result.gradient_norm,
             "resource_plan": engine.resource_plan.to_dict(),
             "training_peak_cuda_bytes_rank0": training_peak_cuda_bytes,
             "elapsed_seconds": time.perf_counter() - start,

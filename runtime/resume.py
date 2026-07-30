@@ -9,6 +9,7 @@ from pathlib import Path
 
 from ..checkpoint.reader import CheckpointReader
 from ..orchestration.protocol_registry import PRIOR_CONTRACT_HASHES
+from ..refactor.protocol6_transaction import authorize_runtime
 
 
 def resume_checkpoint(checkpoint: str | Path) -> dict:
@@ -57,7 +58,15 @@ def resume_checkpoint(checkpoint: str | Path) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--checkpoint", required=True)
+    parser.add_argument("--protocol6-refactor-transaction")
     args = parser.parse_args()
+    root = Path(__file__).resolve().parents[1]
+    authorize_runtime(
+        root,
+        args.protocol6_refactor_transaction,
+        purpose="checkpoint resume entrypoint",
+        production=True,
+    )
     print(json.dumps(resume_checkpoint(args.checkpoint), indent=2, sort_keys=True))
 
 

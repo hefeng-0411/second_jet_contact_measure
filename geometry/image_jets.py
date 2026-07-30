@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import torch
+
+from ..profiling.nvtx import profile_range
 import torch.nn.functional as functional
 
 from ..errors import TensorLayoutError
@@ -57,6 +59,7 @@ def second_image_jet_reference(images: torch.Tensor) -> torch.Tensor:
     return torch.cat((source, dx, dy, dxx, dxy, dyy), dim=1).contiguous()
 
 
+@profile_range("P1 image jets")
 def pack_second_image_jets(
     images: torch.Tensor,
     depth_metric: torch.Tensor,

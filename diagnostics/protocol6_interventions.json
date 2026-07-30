@@ -1,0 +1,370 @@
+{
+  "controlled_comparison": {
+    "optimized_elapsed_seconds": {
+      "maximum": 4.532093857007567,
+      "mean": 4.278651911998168,
+      "minimum": 4.093625508990954,
+      "sample_count": 3.0,
+      "standard_deviation": 0.18542588428389034
+    },
+    "optimized_training_seconds": {
+      "maximum": 3.2299874349992024,
+      "mean": 3.0132050550018903,
+      "minimum": 2.850002288003452,
+      "sample_count": 3.0,
+      "standard_deviation": 0.1596877352442934
+    },
+    "quality_absolute_deltas": {
+      "eval_70_LPIPS": 0.0,
+      "eval_70_PSNR": 0.0,
+      "eval_70_SSIM": 0.0,
+      "eval_90_LPIPS": 0.0,
+      "eval_90_PSNR": 0.0,
+      "eval_90_SSIM": 0.0,
+      "gradient_norm": 0.0,
+      "terminal_energy": 0.0,
+      "training_total": 0.0
+    },
+    "reference_elapsed_seconds": 7.310967898010858,
+    "reference_training_seconds": 4.033621260008658,
+    "strict_pareto_passed": true
+  },
+  "records": [
+    {
+      "affected_protocol": 4,
+      "controlled_baseline": {
+        "measured_reference": 1.0
+      },
+      "decision": "revert",
+      "decision_reason": "packing parity passed, but isolated stable wall-time improvement was not measured",
+      "expected_computational_effect": "reduce NCCL launch count",
+      "expected_metric": "collective_launch_count",
+      "failure_hypothesis": "many small collectives amplify launch overhead",
+      "mathematical_change": "deterministic ordered collective packing",
+      "measured_result": {
+        "parity_gate": 1.0,
+        "retained_default": 0.0
+      },
+      "measurement_variance": {
+        "isolated_speedup_established": 0.0
+      },
+      "refactor_id": "P6-C01",
+      "source_files": [
+        "optimization/collective_fusion.py"
+      ],
+      "validation_test": "tests/test_collective_fusion.py"
+    },
+    {
+      "affected_protocol": 5,
+      "controlled_baseline": {
+        "measured_reference": 1.0
+      },
+      "decision": "revert",
+      "decision_reason": "timing variance prevented the required repeatable five-percent gain; source was restored byte-exact",
+      "expected_computational_effect": "reduce filesystem reads",
+      "expected_metric": "checkpoint_time",
+      "failure_hypothesis": "checkpoint publication hashes local shards more than once",
+      "mathematical_change": "single-scan local checkpoint hashing",
+      "measured_result": {
+        "parity_gate": 1.0,
+        "retained_default": 0.0
+      },
+      "measurement_variance": {
+        "isolated_speedup_established": 0.0
+      },
+      "refactor_id": "P6-CK01",
+      "source_files": [
+        "checkpoint/writer.py"
+      ],
+      "validation_test": "checkpoint A/B physical measurement"
+    },
+    {
+      "affected_protocol": 1,
+      "controlled_baseline": {
+        "P1_load_time_seconds": 1.3040216672488896
+      },
+      "decision": "retain",
+      "decision_reason": "measured P1 reduction exceeds five percent while every quality, objective, gradient, energy, and ordering value is exact",
+      "expected_computational_effect": "remove repeated directory traversal and manifest reconstruction",
+      "expected_metric": "P1_load_time",
+      "failure_hypothesis": "immutable artifact schema and UID manifest discovery is repeated within each process",
+      "mathematical_change": "bounded process-local deterministic caches for immutable schema and manifest objects",
+      "measured_result": {
+        "P1_load_time_seconds": 0.2018968043315302,
+        "maximum_quality_delta": 0.0,
+        "relative_reduction": 0.8451737349138728
+      },
+      "measurement_variance": {
+        "baseline_standard_deviation": 0.11278366701762081,
+        "optimized_standard_deviation": 0.012573096362661023
+      },
+      "refactor_id": "P6-D01",
+      "source_files": [
+        "data/artifact_schema.py",
+        "data/uid_manifest.py"
+      ],
+      "validation_test": "tests/test_full_refactor_parity.py"
+    },
+    {
+      "affected_protocol": 5,
+      "controlled_baseline": {
+        "measured_reference": 1.0
+      },
+      "decision": "revert",
+      "decision_reason": "geometry checks passed, but no end-to-end asset-quality gain was measured",
+      "expected_computational_effect": "concentrate work near active geometry",
+      "expected_metric": "extraction_total_time",
+      "failure_hypothesis": "uniform extraction spends work away from active surfaces",
+      "mathematical_change": "deterministic adaptive extraction refinement",
+      "measured_result": {
+        "parity_gate": 1.0,
+        "retained_default": 0.0
+      },
+      "measurement_variance": {
+        "isolated_speedup_established": 0.0
+      },
+      "refactor_id": "P6-E01",
+      "source_files": [
+        "optimization/extraction_refinement.py"
+      ],
+      "validation_test": "tests/test_extraction_refinement.py"
+    },
+    {
+      "affected_protocol": 3,
+      "controlled_baseline": {
+        "measured_reference": 1.0
+      },
+      "decision": "revert",
+      "decision_reason": "parity passed, but dynamic solver and filesystem phases prevented a proven default gain",
+      "expected_computational_effect": "remove repeat launch overhead",
+      "expected_metric": "kernel_launch_overhead",
+      "failure_hypothesis": "repeated fixed-shape launches incur CPU overhead",
+      "mathematical_change": "shape-bucketed CUDA graph capture",
+      "measured_result": {
+        "parity_gate": 1.0,
+        "retained_default": 0.0
+      },
+      "measurement_variance": {
+        "isolated_speedup_established": 0.0
+      },
+      "refactor_id": "P6-G01",
+      "source_files": [
+        "runtime/cuda_graphs.py",
+        "runtime/shape_buckets.py"
+      ],
+      "validation_test": "tests/test_cuda_graph_parity.py"
+    },
+    {
+      "affected_protocol": 1,
+      "controlled_baseline": {
+        "measured_reference": 1.0
+      },
+      "decision": "revert",
+      "decision_reason": "validated as infrastructure, but no isolated physical gain was established",
+      "expected_computational_effect": "overlap host I/O with compute",
+      "expected_metric": "end_to_end_seconds",
+      "failure_hypothesis": "synchronous ingestion leaves the GPU idle",
+      "mathematical_change": "bounded async prefetch and pinned staging",
+      "measured_result": {
+        "parity_gate": 1.0,
+        "retained_default": 0.0
+      },
+      "measurement_variance": {
+        "isolated_speedup_established": 0.0
+      },
+      "refactor_id": "P6-IO01",
+      "source_files": [
+        "runtime/async_pipeline.py",
+        "runtime/pinned_pool.py"
+      ],
+      "validation_test": "tests/test_async_pipeline.py"
+    },
+    {
+      "affected_protocol": 5,
+      "controlled_baseline": {
+        "measured_reference": 1.0
+      },
+      "decision": "revert",
+      "decision_reason": "optimizer parity passed, but baseline optimizer time was not a material bottleneck",
+      "expected_computational_effect": "reduce optimizer launch count",
+      "expected_metric": "optimizer_time",
+      "failure_hypothesis": "scalar optimizer launches can be fused",
+      "mathematical_change": "foreach FP32 AdamW proposal",
+      "measured_result": {
+        "parity_gate": 1.0,
+        "retained_default": 0.0
+      },
+      "measurement_variance": {
+        "isolated_speedup_established": 0.0
+      },
+      "refactor_id": "P6-O01",
+      "source_files": [
+        "optimization/fused_optimizer.py"
+      ],
+      "validation_test": "tests/test_fused_optimizer.py"
+    },
+    {
+      "affected_protocol": 1,
+      "controlled_baseline": {
+        "measured_reference": 1.0
+      },
+      "decision": "revert",
+      "decision_reason": "accuracy passed, but it was not active in the measured Protocol 5 path",
+      "expected_computational_effect": "reduce ray samples subject to error tolerance",
+      "expected_metric": "quadrature_samples",
+      "failure_hypothesis": "fixed quadrature oversamples smooth rays",
+      "mathematical_change": "packed deterministic adaptive ray quadrature",
+      "measured_result": {
+        "parity_gate": 1.0,
+        "retained_default": 0.0
+      },
+      "measurement_variance": {
+        "isolated_speedup_established": 0.0
+      },
+      "refactor_id": "P6-Q01",
+      "source_files": [
+        "optimization/adaptive_quadrature.py"
+      ],
+      "validation_test": "tests/test_adaptive_quadrature.py"
+    },
+    {
+      "affected_protocol": 3,
+      "controlled_baseline": {
+        "measured_reference": 1.0
+      },
+      "decision": "revert",
+      "decision_reason": "the measured baseline converged with zero Newton iterations, so no benefit was available",
+      "expected_computational_effect": "reduce rejected or excessive nonlinear work",
+      "expected_metric": "accepted_timestep",
+      "failure_hypothesis": "fixed time steps spend iterations on easy states",
+      "mathematical_change": "energy-law adaptive timestep controller",
+      "measured_result": {
+        "parity_gate": 1.0,
+        "retained_default": 0.0
+      },
+      "measurement_variance": {
+        "isolated_speedup_established": 0.0
+      },
+      "refactor_id": "P6-S01",
+      "source_files": [
+        "optimization/adaptive_timestep.py"
+      ],
+      "validation_test": "tests/test_adaptive_timestep.py"
+    },
+    {
+      "affected_protocol": 3,
+      "controlled_baseline": {
+        "measured_reference": 1.0
+      },
+      "decision": "revert",
+      "decision_reason": "the measured baseline used zero GMRES iterations, so no benefit was available",
+      "expected_computational_effect": "reduce Krylov iterations while preserving outer convergence",
+      "expected_metric": "gmres_iterations",
+      "failure_hypothesis": "fixed inner tolerance oversolves early Newton systems",
+      "mathematical_change": "deterministic inexact-Newton forcing",
+      "measured_result": {
+        "parity_gate": 1.0,
+        "retained_default": 0.0
+      },
+      "measurement_variance": {
+        "isolated_speedup_established": 0.0
+      },
+      "refactor_id": "P6-S02",
+      "source_files": [
+        "optimization/newton_forcing.py"
+      ],
+      "validation_test": "tests/test_newton_forcing.py"
+    },
+    {
+      "affected_protocol": 3,
+      "controlled_baseline": {
+        "measured_reference": 1.0
+      },
+      "decision": "revert",
+      "decision_reason": "symmetry and positivity passed, but zero baseline GMRES iterations precluded a gain",
+      "expected_computational_effect": "reduce Krylov iterations",
+      "expected_metric": "gmres_iterations",
+      "failure_hypothesis": "single-level diagonal scaling limits Krylov convergence",
+      "mathematical_change": "symmetric two-level preconditioner",
+      "measured_result": {
+        "parity_gate": 1.0,
+        "retained_default": 0.0
+      },
+      "measurement_variance": {
+        "isolated_speedup_established": 0.0
+      },
+      "refactor_id": "P6-S03",
+      "source_files": [
+        "optimization/multilevel_preconditioner.py"
+      ],
+      "validation_test": "tests/test_multilevel_preconditioner.py"
+    },
+    {
+      "affected_protocol": 2,
+      "controlled_baseline": {
+        "measured_reference": 1.0
+      },
+      "decision": "revert",
+      "decision_reason": "parity passed, but the active simplified training path showed no measured solver benefit",
+      "expected_computational_effect": "improve core conditioning without changing contraction",
+      "expected_metric": "contraction_condition",
+      "failure_hypothesis": "tensor-ring gauges create avoidable conditioning imbalance",
+      "mathematical_change": "deterministic QR gauge balancing",
+      "measured_result": {
+        "parity_gate": 1.0,
+        "retained_default": 0.0
+      },
+      "measurement_variance": {
+        "isolated_speedup_established": 0.0
+      },
+      "refactor_id": "P6-TR01",
+      "source_files": [
+        "optimization/tensor_ring_gauge.py"
+      ],
+      "validation_test": "tests/test_tensor_ring_gauge.py"
+    },
+    {
+      "affected_protocol": 2,
+      "controlled_baseline": {
+        "measured_reference": 1.0
+      },
+      "decision": "revert",
+      "decision_reason": "functional parity passed, but no end-to-end quality/cost Pareto gain was measured",
+      "expected_computational_effect": "reduce tensor-ring contraction cost",
+      "expected_metric": "effective_rank",
+      "failure_hypothesis": "fixed ranks retain redundant singular directions",
+      "mathematical_change": "deterministic spectrum-driven rank selection",
+      "measured_result": {
+        "parity_gate": 1.0,
+        "retained_default": 0.0
+      },
+      "measurement_variance": {
+        "isolated_speedup_established": 0.0
+      },
+      "refactor_id": "P6-TR02",
+      "source_files": [
+        "optimization/tensor_ring_rank.py"
+      ],
+      "validation_test": "tests/test_adaptive_rank.py"
+    }
+  ],
+  "retained": [
+    "P6-D01"
+  ],
+  "reverted": [
+    "P6-C01",
+    "P6-CK01",
+    "P6-E01",
+    "P6-G01",
+    "P6-IO01",
+    "P6-O01",
+    "P6-Q01",
+    "P6-S01",
+    "P6-S02",
+    "P6-S03",
+    "P6-TR01",
+    "P6-TR02"
+  ],
+  "status": "passed",
+  "transaction_id": "p6-5b93f9e36fa3-fed97e053b2c"
+}

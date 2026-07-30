@@ -1,0 +1,66 @@
+{
+  "analytical_memory_estimates": [
+    {
+      "allow_tf32": false,
+      "analytical_minimum_state_bytes_per_rank": 9472,
+      "config": "/mnt/sda/hf/MVG/Base/MeshFleet/second_jet_contact_measure/configs/a100_2gpu.yaml",
+      "lattice_shape": [
+        4,
+        4,
+        4
+      ],
+      "spatial_size": 2,
+      "view_size": 1,
+      "world_size": 2
+    },
+    {
+      "allow_tf32": false,
+      "analytical_minimum_state_bytes_per_rank": 9472,
+      "config": "/mnt/sda/hf/MVG/Base/MeshFleet/second_jet_contact_measure/configs/a100_3gpu.yaml",
+      "lattice_shape": [
+        6,
+        4,
+        4
+      ],
+      "spatial_size": 3,
+      "view_size": 1,
+      "world_size": 3
+    },
+    {
+      "allow_tf32": false,
+      "analytical_minimum_state_bytes_per_rank": 8448,
+      "config": "/mnt/sda/hf/MVG/Base/MeshFleet/second_jet_contact_measure/configs/a100_4gpu.yaml",
+      "lattice_shape": [
+        4,
+        4,
+        4
+      ],
+      "spatial_size": 4,
+      "view_size": 1,
+      "world_size": 4
+    }
+  ],
+  "architecture_flags": [
+    "-gencode=arch=compute_80,code=sm_80",
+    "FP32 master parameters and solver reductions",
+    "BF16 execution copies allowed by contract",
+    "TF32 disabled in validation configurations"
+  ],
+  "audit_kind": "configuration-only; no A100 hardware measurements",
+  "compatibility": {
+    "checkpoint_schema": 5,
+    "cuda_compute_capability": "8.0",
+    "direct_nccl_transport": true,
+    "required_binary_target": "sm_80",
+    "same_protocol_contracts": true,
+    "same_source_implementation": true
+  },
+  "status": "passed",
+  "throughput_status": "unmeasured",
+  "valid_configuration_changes": [
+    "absolute dataset and model roots",
+    "batch size within measured production memory",
+    "view microbatch within measured production memory",
+    "process-grid dimensions matching world size"
+  ]
+}

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 import torch
 
+from ..profiling.nvtx import profile_range
 from .anchors import anchor_energy
 from .appearance import appearance_energy
 from .curvature import curvature_energy
@@ -64,6 +65,7 @@ class TotalEnergy:
         self.weights = weights or EnergyWeights()
         self.metric_epsilon = metric_epsilon
 
+    @profile_range("P3 energy")
     def components(
         self, state: StructuredState, context: EnergyContext | None = None
     ) -> EnergyComponents:
@@ -113,6 +115,7 @@ def _differentiable_state(state: StructuredState) -> StructuredState:
     )
 
 
+@profile_range("P3 gradient")
 def first_variation(
     energy: TotalEnergy,
     state: StructuredState,
@@ -131,6 +134,7 @@ def first_variation(
     return from_cores(state.layout, gradients).masked()
 
 
+@profile_range("P3 HVP")
 def hessian_vector_product(
     energy: TotalEnergy,
     state: StructuredState,

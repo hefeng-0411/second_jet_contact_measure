@@ -43,3 +43,32 @@ def test_protocol5_contract_has_required_sections():
         "numerical_acceptance",
     }
     assert required <= set(value)
+
+
+def test_protocol6_contract_has_required_sections():
+    value = json.loads((ROOT / "contracts" / "protocol6_contract.json").read_text())
+    required = {
+        "transactional_refactor_state",
+        "authorized_hash_override_scope",
+        "rollback_contract",
+        "resealing_procedure",
+        "baseline_manifest",
+        "profiling_contract",
+        "retained_algorithmic_changes",
+        "tensor_ring_gauge_contract",
+        "rank_adaptation_contract",
+        "quadrature_refinement_contract",
+        "solver_refinement_contract",
+        "preconditioner_contract",
+        "asynchronous_io_contract",
+        "memory_arena_contract",
+        "communication_fusion_contract",
+        "cuda_graph_contract",
+        "evaluation_contract",
+        "extraction_refinement_contract",
+        "performance_gates",
+        "quality_gates",
+        "a6000_validation_matrix",
+        "a100_migration_contract",
+    }
+    assert required <= set(value)

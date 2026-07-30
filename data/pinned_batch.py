@@ -7,8 +7,10 @@ from typing import Sequence
 import torch
 
 from ..errors import PinnedMemoryError, TensorLayoutError
+from ..profiling.nvtx import profile_range
 
 
+@profile_range("P1 pinned staging")
 def empty_pinned(
     shape: Sequence[int],
     dtype: torch.dtype,
@@ -46,6 +48,7 @@ def empty_pinned(
     return tensor
 
 
+@profile_range("P1 H2D")
 def asynchronous_to(
     tensor: torch.Tensor,
     device: torch.device | str,

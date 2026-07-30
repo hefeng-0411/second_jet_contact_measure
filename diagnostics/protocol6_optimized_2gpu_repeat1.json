@@ -1,0 +1,295 @@
+{
+  "UID": "001f842de61f316d9cf53446ee30bb120ba9d830de2a9f29e6b1e88352f41c53",
+  "checkpoint": "/mnt/sda/hf/MVG/Base/MeshFleet/protocol6_runs/optimized/2gpu_repeat1/checkpoints/step_000000000001",
+  "device_name": "NVIDIA RTX A6000",
+  "elapsed_seconds": 4.532093857007567,
+  "extraction": {
+    "UID": "001f842de61f316d9cf53446ee30bb120ba9d830de2a9f29e6b1e88352f41c53",
+    "active_support_count": 64,
+    "mass_maximum": 12.566813468933105,
+    "mass_minimum": 12.566793441772461,
+    "mesh_faces": 42,
+    "mesh_vertices": 37,
+    "output": "/mnt/sda/hf/MVG/Base/MeshFleet/protocol6_runs/optimized/2gpu_repeat1/outputs/001f842de61f316d9cf53446ee30bb120ba9d830de2a9f29e6b1e88352f41c53",
+    "status": "passed",
+    "timings": {
+      "Gaussian_extraction_time": 0.0469059000024572,
+      "TRELLIS_projection_time": 0.004995472001610324,
+      "VGGT_projection_time": 0.000634854004601948,
+      "active_support_compaction_time": 0.01205579198722262,
+      "mesh_extraction_time": 0.0297607410029741,
+      "moment_accumulation_time": 0.0013031530106673017,
+      "output_write_time": 0.24109146399132442,
+      "peak_extraction_memory_bytes": 51619328,
+      "spatial_marginal_time": 0.05509359299321659,
+      "total_time": 0.4445655599993188
+    }
+  },
+  "final_state": "RUN_COMPLETE",
+  "gradient_norm": 0.008192339912056923,
+  "metrics": {
+    "eval_70": {
+      "LPIPS_time": 0.05214213449653471,
+      "PSNR_time": 0.0006999309989623725,
+      "SSIM_time": 0.0011084860016126186,
+      "UID": "001f842de61f316d9cf53446ee30bb120ba9d830de2a9f29e6b1e88352f41c53",
+      "checkpoint_hash": "230b27246bb5d26f981dbc1bcc4797f35d342af576a81276a983e797d55b6aa4",
+      "conditioning_view_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "configured_view_microbatch": 8,
+      "contract_hashes": {
+        "1": "4c36c09c2bf9edcec76d2b47a3afad869b721cf951a69d14767d13c3a469d33d",
+        "2": "7c3d30e1209bca07402e89ce36542793094fad7aaf1cf5f70f361e689ece4c2f",
+        "3": "ca11098f897d2e5bfa760c2fe683972021bdeba7471d9ff2fd31b26ab7b8fb3a",
+        "4": "62b83d12a590c36668c48c5540847e6fa5e018a924340fa0a2ec87cc9c372ca4",
+        "5": "9ca84f8073bcdfaa8cbbd37d2f8ef2150e56b472dc2d37b739cb8bcaf70f241f"
+      },
+      "coordinate_chart": "anisotropic_bounding_box_xi",
+      "evaluation_manifold": "eval_70",
+      "evaluation_view_indices": [
+        70
+      ],
+      "global_pixel_weighted_psnr": 12.201646415719836,
+      "lpips_count": 1,
+      "lpips_status": "measured",
+      "mean_lpips": 0.6892179846763611,
+      "mean_per_view_psnr": 12.201646415719836,
+      "mean_ssim": 0.012170989997684956,
+      "metric_reduction_time": 0.00016560000221943483,
+      "peak_evaluation_memory_bytes": 39810048,
+      "render_time_per_view": 0.0004596305006998591,
+      "resource_plan": {
+        "allow_tf32": false,
+        "enabled": false,
+        "evaluation_view_microbatch": 8,
+        "extraction_spatial_tile": 64,
+        "minimum_free_bytes": 49920606208,
+        "minimum_total_bytes": 51033931776,
+        "numerical_policy": "FP32 masters/solver/metrics preserved; only independent batch, view-microbatch, and extraction-tile dimensions are scaled",
+        "reserve_bytes": 4294967296,
+        "target_fraction": 0.9,
+        "training_batch_size": 1,
+        "usable_bytes": 40633578291,
+        "visible_devices": "0,1",
+        "world_size": 2
+      },
+      "used_view_microbatch": 2,
+      "valid_image_count": 1,
+      "valid_pixel_count": 12288,
+      "view_overlap": 0
+    },
+    "eval_90": {
+      "LPIPS_time": 0.05214213449653471,
+      "PSNR_time": 0.0006999309989623725,
+      "SSIM_time": 0.0011084860016126186,
+      "UID": "001f842de61f316d9cf53446ee30bb120ba9d830de2a9f29e6b1e88352f41c53",
+      "checkpoint_hash": "230b27246bb5d26f981dbc1bcc4797f35d342af576a81276a983e797d55b6aa4",
+      "conditioning_view_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "configured_view_microbatch": 8,
+      "contract_hashes": {
+        "1": "4c36c09c2bf9edcec76d2b47a3afad869b721cf951a69d14767d13c3a469d33d",
+        "2": "7c3d30e1209bca07402e89ce36542793094fad7aaf1cf5f70f361e689ece4c2f",
+        "3": "ca11098f897d2e5bfa760c2fe683972021bdeba7471d9ff2fd31b26ab7b8fb3a",
+        "4": "62b83d12a590c36668c48c5540847e6fa5e018a924340fa0a2ec87cc9c372ca4",
+        "5": "9ca84f8073bcdfaa8cbbd37d2f8ef2150e56b472dc2d37b739cb8bcaf70f241f"
+      },
+      "coordinate_chart": "anisotropic_bounding_box_xi",
+      "evaluation_manifold": "eval_90",
+      "evaluation_view_indices": [
+        90
+      ],
+      "global_pixel_weighted_psnr": 12.183750740888193,
+      "lpips_count": 1,
+      "lpips_status": "measured",
+      "mean_lpips": 0.729232907295227,
+      "mean_per_view_psnr": 12.183750740888193,
+      "mean_ssim": 0.012454834766685963,
+      "metric_reduction_time": 0.00016560000221943483,
+      "peak_evaluation_memory_bytes": 39810048,
+      "render_time_per_view": 0.0004596305006998591,
+      "resource_plan": {
+        "allow_tf32": false,
+        "enabled": false,
+        "evaluation_view_microbatch": 8,
+        "extraction_spatial_tile": 64,
+        "minimum_free_bytes": 49920606208,
+        "minimum_total_bytes": 51033931776,
+        "numerical_policy": "FP32 masters/solver/metrics preserved; only independent batch, view-microbatch, and extraction-tile dimensions are scaled",
+        "reserve_bytes": 4294967296,
+        "target_fraction": 0.9,
+        "training_batch_size": 1,
+        "usable_bytes": 40633578291,
+        "visible_devices": "0,1",
+        "world_size": 2
+      },
+      "used_view_microbatch": 2,
+      "valid_image_count": 1,
+      "valid_pixel_count": 12288,
+      "view_overlap": 0
+    }
+  },
+  "peak_cuda_bytes_rank0": 51619328,
+  "resource_plan": {
+    "allow_tf32": false,
+    "enabled": false,
+    "evaluation_view_microbatch": 8,
+    "extraction_spatial_tile": 64,
+    "minimum_free_bytes": 49920606208,
+    "minimum_total_bytes": 51033931776,
+    "numerical_policy": "FP32 masters/solver/metrics preserved; only independent batch, view-microbatch, and extraction-tile dimensions are scaled",
+    "reserve_bytes": 4294967296,
+    "target_fraction": 0.9,
+    "training_batch_size": 1,
+    "usable_bytes": 40633578291,
+    "visible_devices": "0,1",
+    "world_size": 2
+  },
+  "resume": {
+    "UIDs": [
+      "001f842de61f316d9cf53446ee30bb120ba9d830de2a9f29e6b1e88352f41c53"
+    ],
+    "checkpoint": "/mnt/sda/hf/MVG/Base/MeshFleet/protocol6_runs/optimized/2gpu_repeat1/checkpoints/step_000000000001",
+    "conditioning_view_indices": [
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ]
+    ],
+    "contract_hashes": {
+      "1": "4c36c09c2bf9edcec76d2b47a3afad869b721cf951a69d14767d13c3a469d33d",
+      "2": "7c3d30e1209bca07402e89ce36542793094fad7aaf1cf5f70f361e689ece4c2f",
+      "3": "ca11098f897d2e5bfa760c2fe683972021bdeba7471d9ff2fd31b26ab7b8fb3a",
+      "4": "62b83d12a590c36668c48c5540847e6fa5e018a924340fa0a2ec87cc9c372ca4",
+      "5": "9ca84f8073bcdfaa8cbbd37d2f8ef2150e56b472dc2d37b739cb8bcaf70f241f"
+    },
+    "global_seed": 505,
+    "next_batch_index": 1,
+    "optimizer_tensor_count": 16,
+    "restored_step": 1,
+    "roundtrip_residuals": {
+      "loss": 0.0,
+      "optimizer_moment": 0.0,
+      "parameter": 0.0,
+      "terminal_state": 0.0
+    },
+    "scheduler_step": 0,
+    "status": "passed"
+  },
+  "solver": {
+    "accepted_step_sizes": [
+      []
+    ],
+    "adjoint_residuals": [
+      3.753599861489043e-12
+    ],
+    "gmres_iterations": [
+      0
+    ],
+    "implicit_residuals": [
+      2.005855392894773e-08
+    ],
+    "newton_iterations": [
+      0
+    ],
+    "terminal_energy": 0.0013337228447198868
+  },
+  "status": "passed",
+  "training_objective": {
+    "chain": 8.75916212085641e-22,
+    "path": 2.083941944874823e-05,
+    "residual": 6.286649996790284e-18,
+    "skew": 1.0386668083865732e-34,
+    "terminal": 2.083941944874823e-05,
+    "total": 2.2923361029825173e-05
+  },
+  "training_peak_cuda_bytes_rank0": 17977344,
+  "training_timings": {
+    "P1_load_time": 0.18713413599471096,
+    "P2_initialization_time": 0.05022374200052582,
+    "P3_forward_solve_time": 0.3076537489978364,
+    "P3_implicit_backward_time": 1.9586692390003009,
+    "P4_communication_time": 0.09873897199577186,
+    "checkpoint_time": 0.3797386980004376,
+    "gradient_synchronization_and_optimizer_time": 0.24613283600774594,
+    "gradient_synchronization_time": 0.20510505900892895,
+    "implicit_steps_per_second": 0.4412433732066181,
+    "loss_assembly_time": 0.0005162150046089664,
+    "optimizer_time": 0.04093001199362334,
+    "peak_host_memory_bytes": 1245773824.0,
+    "samples_per_second": 0.3095987275876963,
+    "training_total_time": 3.2299874349992024
+  },
+  "transition_count": 19,
+  "world_size": 2
+}

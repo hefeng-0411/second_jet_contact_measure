@@ -59,6 +59,9 @@ setup(
         "second_jet_contact_measure.kernels",
         "second_jet_contact_measure.metriplectic",
         "second_jet_contact_measure.orchestration",
+        "second_jet_contact_measure.optimization",
+        "second_jet_contact_measure.profiling",
+        "second_jet_contact_measure.refactor",
         "second_jet_contact_measure.runtime",
         "second_jet_contact_measure.scripts",
         "second_jet_contact_measure.solver",
@@ -74,6 +77,7 @@ setup(
             "contracts/protocol3_contract.json",
             "contracts/protocol4_contract.json",
             "contracts/protocol5_contract.json",
+            "contracts/protocol6_contract.json",
             "configs/*.yaml",
             "scripts/*.sh",
         ]

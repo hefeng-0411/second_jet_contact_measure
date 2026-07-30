@@ -22,6 +22,8 @@ from ..evaluation.evaluator import evaluate_images, write_evaluation_output
 from ..evaluation.lpips_metric import LocalLPIPSAlex
 from ..orchestration.lifecycle import atomic_write_json
 from ..orchestration.protocol_registry import PRIOR_CONTRACT_HASHES
+from ..profiling.nvtx import profile_range
+from ..refactor.protocol6_transaction import authorize_runtime
 from .distributed_engine import DistributedEngine
 from .resource_planner import plan_resources
 
@@ -47,6 +49,7 @@ def _checkpoint_contract_hashes(root: Path) -> dict[str, str]:
     return values
 
 
+@profile_range("P5 evaluation render")
 def evaluate_checkpoint(
     checkpoint: str | Path,
     *,
@@ -209,7 +212,15 @@ def main() -> None:
     parser.add_argument("--view-microbatch", type=int)
     parser.add_argument("--disable-memory-autotune", action="store_true")
     parser.add_argument("--report")
+    parser.add_argument("--protocol6-refactor-transaction")
     args = parser.parse_args()
+    root = Path(__file__).resolve().parents[1]
+    authorize_runtime(
+        root,
+        args.protocol6_refactor_transaction,
+        purpose="evaluation entrypoint",
+        production=True,
+    )
     plan = None
     view_microbatch = args.view_microbatch or 1
     if args.config is not None:

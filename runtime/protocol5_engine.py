@@ -29,6 +29,7 @@ from ..orchestration.execution_context import ExecutionContext
 from ..orchestration.lifecycle import atomic_write_json
 from ..orchestration.protocol_registry import PriorStateVerification, verify_prior_state
 from ..orchestration.state_machine import RunState, RunStateMachine
+from ..profiling.nvtx import profile_range
 from ..runtime.distributed_engine import DistributedEngine
 from ..runtime.train_or_infer import execute_step
 from ..solver.newton import NewtonOptions
@@ -41,7 +42,7 @@ from ..tensor_ring.initialization import (
 from ..tensor_ring.layout import TensorRingLayout
 from ..training.adamw import AdamWConfig, DirectAdamW
 from ..training.batch_energy import BatchAdditiveEnergy
-from ..training.backward_pipeline import implicit_backward
+from ..training.backward_pipeline import BackwardResult, implicit_backward
 from ..training.forward_pipeline import ForwardResult, execute_forward_pipeline
 from ..training.objective import ObjectiveConfig, TrainingObjective, assemble_objective
 from ..training.parameter_partition import (
@@ -73,6 +74,7 @@ class TrainOutput:
     initialization: PhysicalInitialization
     forward: ForwardResult
     objective: TrainingObjective
+    backward: BackwardResult
     optimizer_result: StepResult
     checkpoint: Path
     timings: dict[str, float]
@@ -107,6 +109,14 @@ def _dataset_schema_hash(uid_list: tuple[str], physical_root: Path) -> str:
 
 def _file_hash(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+@profile_range("P5 checkpoint")
+def _write_checkpoint(
+    writer: CheckpointWriter,
+    **payload,
+) -> Path:
+    return writer.write(**payload)
 
 
 def initialize_physical_uid(
@@ -296,9 +306,15 @@ class Protocol5Engine:
         self.resource_plan = resource_plan
 
     @classmethod
-    def create(cls, root: str | Path, config: Protocol5Config) -> "Protocol5Engine":
+    def create(
+        cls,
+        root: str | Path,
+        config: Protocol5Config,
+        *,
+        protocol6_transaction_id: str | None = None,
+    ) -> "Protocol5Engine":
         project = Path(root).resolve()
-        verification = verify_prior_state(project)
+        verification = verify_prior_state(project, protocol6_transaction_id)
         contract_hashes = dict(verification.contract_hashes)
         protocol5_path = project / "contracts" / "protocol5_contract.json"
         contract_hashes["5"] = _file_hash(protocol5_path)
@@ -617,7 +633,8 @@ class Protocol5Engine:
             for batch_index, uid in enumerate(initialization.uids)
         }
         writer = CheckpointWriter(checkpoint_root)
-        checkpoint = writer.write(
+        checkpoint = _write_checkpoint(
+            writer,
             step=step_result.optimizer_step,
             generation=descriptor.global_step,
             rank=self.context.world_rank,
@@ -686,6 +703,7 @@ class Protocol5Engine:
             initialization,
             forward,
             objective,
+            backward,
             step_result,
             checkpoint,
             timings,

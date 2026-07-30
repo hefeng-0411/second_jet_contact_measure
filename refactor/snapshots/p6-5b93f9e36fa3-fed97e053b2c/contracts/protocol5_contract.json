@@ -1,0 +1,422 @@
+{
+  "checkpoint": {
+    "atomic_commit": [
+      "write step_XXXXXXXXXXXX.tmp",
+      "flush and fsync every unique-owner file",
+      "verify expected shards",
+      "write tensor_index.json and hashes.json",
+      "write COMMITTED manifest.json last",
+      "fsync directory",
+      "atomic rename"
+    ],
+    "global_owner": "world_rank=0",
+    "object_state": [
+      "one Gx shard per spatial owner",
+      "one global-core record per UID",
+      "solver metadata",
+      "terminal energy",
+      "normalized chart",
+      "source artifact hashes"
+    ],
+    "root": "${ENGINE_ROOT}/checkpoints/step_XXXXXXXXXXXX",
+    "spatial_owner": "g_v=0",
+    "version": 5
+  },
+  "coordinate_retrofit": {
+    "covariance": "Sigma_raw=A_inverse Sigma_xi A_inverse_transpose",
+    "mean": "mu_raw=A_inverse(mu_xi-b)",
+    "normal": "normalize(A_transpose n_xi)",
+    "tensor_chart_metadata_required": true
+  },
+  "entrypoints": [
+    "second_jet_contact_measure.runtime.train",
+    "second_jet_contact_measure.runtime.evaluate",
+    "second_jet_contact_measure.runtime.reconstruct",
+    "second_jet_contact_measure.runtime.extract",
+    "second_jet_contact_measure.runtime.resume",
+    "second_jet_contact_measure.runtime.validate_end_to_end"
+  ],
+  "evaluation": {
+    "conditioning_data_enters_metrics_only_as_index_metadata": true,
+    "evaluation_sets": [
+      "eval_70",
+      "eval_90"
+    ],
+    "exact_camera_overlap_default": 0,
+    "gradient_enabled": false,
+    "independent_camera_manifold": true,
+    "render_contract": {
+      "dtype": "FP32",
+      "logical_shape": [
+        "B",
+        "V_e",
+        3,
+        "H_e",
+        "W_e"
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "retained_owner": "g_x=0"
+    },
+    "state_updates": 0
+  },
+  "extraction": {
+    "active_support": {
+      "coordinate_dtype": "INT32",
+      "coordinate_order": [
+        "batch",
+        "z",
+        "y",
+        "x"
+      ],
+      "ordering": "lexicographic",
+      "predicate": "cell_mass>=tau_mu and contact_confidence>=tau_c"
+    },
+    "conditional_moments": {
+      "appearance": "M_a/(m+epsilon_m)",
+      "curvature": "P sym_G(M_B/(m+epsilon_m)) P",
+      "normal": "M_n/sqrt(M_n_transpose G M_n+epsilon_n)"
+    },
+    "joint_factorization_allowed": false,
+    "quadrature_accumulation_dtype": "FP32",
+    "spatial_marginal": "sum w_n w_B w_a rho(xi,n,B,a)"
+  },
+  "failure_consensus": {
+    "collective": "all_reduce MIN",
+    "critical_stages": [
+      "P1 batch load",
+      "P2 initialization",
+      "P3 implicit convergence",
+      "loss finite check",
+      "backward finite check",
+      "gradient synchronization",
+      "optimizer proposal",
+      "checkpoint write",
+      "evaluation render",
+      "metric accumulation",
+      "asset extraction"
+    ],
+    "failure_state": "RUN_BLOCKED"
+  },
+  "gaussian_output": {
+    "color": "clip(conditional appearance RGB,0,1)",
+    "covariance": "U diag(tangent_scale_1_squared,tangent_scale_2_squared,normal_scale_squared) U_transpose",
+    "covariance_dtype": "FP32",
+    "covariance_positive": true,
+    "mean_chart": "anisotropic_bounding_box_xi",
+    "mean_dtype": "FP32",
+    "opacity": "1-exp(-integrated_cell_mass)",
+    "raw_covariance_retrofit": true,
+    "separate_optimized_state": false
+  },
+  "gradient_synchronization": {
+    "global_norm": "unique replicated tensors plus one copy of every spatial owner",
+    "padded_components": "exactly zero before optimizer",
+    "replicated_global": {
+      "collective": "all_reduce SUM",
+      "group": "world",
+      "post_division": false
+    },
+    "spatial_shard": {
+      "collective": "all_reduce SUM",
+      "group": "view_group at fixed g_x"
+    }
+  },
+  "launch_configurations": [
+    "a6000_2gpu",
+    "a6000_3gpu",
+    "a6000_4gpu",
+    "a100_2gpu",
+    "a100_3gpu",
+    "a100_4gpu"
+  ],
+  "loss_ownership": {
+    "global_replicated_terms": "world_rank=0",
+    "observation_energy": "g_x=0 within each view group",
+    "spatial_regularizer": "g_v=0 for each spatial shard"
+  },
+  "mesh_output": {
+    "algorithm": "fixed six-tetrahedron decomposition per lattice cube",
+    "colors": "UINT8[N_V,3]",
+    "cross_shard_cube_owner": "rank owning minimum lattice corner",
+    "edge_deduplication": "deterministic sorted global endpoint identifier",
+    "faces": "INT32[N_F,3]",
+    "normals": "FP32[N_V,3]",
+    "vertices": "FP32[N_V,3]"
+  },
+  "metrics": {
+    "LPIPS": {
+      "aggregate_dtype": "FP64",
+      "inputs": "2x-1 and 2y-1",
+      "local_parameters_required": true,
+      "network": "frozen AlexNet LPIPS v0.1",
+      "output": "mean over uniquely owned valid views"
+    },
+    "PSNR": {
+      "global": "10 log10(total_valid_pixels/total_SSE)",
+      "inputs_range": [
+        0,
+        1
+      ],
+      "outputs": [
+        "mean_per_view",
+        "global_pixel_weighted"
+      ]
+    },
+    "SSIM": {
+      "C1": 0.0001,
+      "C2": 0.0009,
+      "kernel": [
+        11,
+        11
+      ],
+      "padding": "reflect",
+      "sigma": 1.5
+    },
+    "reduction": "fixed FP64 scalar tensors with world all_reduce SUM"
+  },
+  "mixed_precision": {
+    "BF16": [
+      "normalized images",
+      "image jets",
+      "sparse features",
+      "sparse latents",
+      "tensor-ring execution copies",
+      "large basis contractions"
+    ],
+    "FP32": [
+      "master parameters",
+      "optimizer moments",
+      "losses",
+      "energies",
+      "gradients",
+      "Jacobian actions",
+      "residuals",
+      "GMRES",
+      "coordinate transforms",
+      "extraction moments"
+    ],
+    "FP64": [
+      "validation reductions",
+      "metric aggregate accumulators"
+    ],
+    "TF32_validation": false
+  },
+  "numerical_acceptance": {
+    "energy_increase_maximum": 1e-06,
+    "gaussian_minimum_covariance_eigenvalue": 0,
+    "gradient_relative_error_maximum": 1e-05,
+    "metric_relative_error_maximum": 1e-06,
+    "reshard_relative_error_maximum": 1e-07,
+    "same_grid_checkpoint_relative_error": 0,
+    "vggt_point_relative_error_maximum": 1e-05
+  },
+  "objective": {
+    "chain": "mean squared discrete-chain defect",
+    "residual": "mean converged implicit residual squared divided by exact valid state count",
+    "skew": "mean squared absolute inner product of discrete gradient and J action",
+    "terminal": "terminal Protocol 3 energy divided by exact valid observation and quadrature count",
+    "total": "terminal+lambda_path path+lambda_F residual+lambda_chain chain+lambda_J skew",
+    "training_views": "conditioning manifold only"
+  },
+  "optimizer": {
+    "algorithm": "direct AdamW",
+    "master_dtype": "FP32",
+    "moment_dtype": "FP32",
+    "partial_commit_allowed": false,
+    "proposal": "nonmutating preallocated logical proposal",
+    "solved_object_state_has_moments": false,
+    "two_phase_consensus": "all_reduce MIN"
+  },
+  "parameter_ownership": {
+    "replicated_global": "Protocol 2 initialization maps and existing Protocol 3 global quantities",
+    "solved_object_state": "checkpointed but absent from AdamW unless prior contract marks persistent trainable",
+    "spatial_shard": "existing spatially indexed operator coefficients owned by Protocol 4 spatial bounds"
+  },
+  "prior_contract_hashes": {
+    "1": "4c36c09c2bf9edcec76d2b47a3afad869b721cf951a69d14767d13c3a469d33d",
+    "2": "7c3d30e1209bca07402e89ce36542793094fad7aaf1cf5f70f361e689ece4c2f",
+    "3": "ca11098f897d2e5bfa760c2fe683972021bdeba7471d9ff2fd31b26ab7b8fb3a",
+    "4": "62b83d12a590c36668c48c5540847e6fa5e018a924340fa0a2ec87cc9c372ca4"
+  },
+  "protocol": 5,
+  "resource_planning": {
+    "accuracy_invariants": [
+      "FP32 master parameters, solver state, gradients, and metric reductions are unchanged",
+      "TF32 remains controlled only by the explicit numerical configuration",
+      "loss and metric normalization use exact valid counts independent of physical batching",
+      "evaluation state updates remain zero"
+    ],
+    "collective_free_memory": "minimum cudaMemGetInfo free bytes over every selected rank",
+    "dynamic_dimensions": [
+      "physical training batch",
+      "evaluation view microbatch",
+      "extraction spatial tile"
+    ],
+    "memory_policy": "floor(target_fraction * minimum_free_bytes - reserve_bytes)",
+    "selection_policy": "largest configured-safe integer dimension fitting its stage estimate",
+    "user_device_selection": "CUDA_VISIBLE_DEVICES plus torchrun nproc-per-node"
+  },
+  "resharding": {
+    "complete_state_all_gather": false,
+    "coverage": "exactly once",
+    "read_policy": "only saved slices intersecting new global lattice bounds",
+    "supported_world_sizes": [
+      2,
+      3,
+      4
+    ]
+  },
+  "state_machine": {
+    "legal_transitions": {
+      "BACKWARD_COMPLETE": [
+        "GRADIENTS_SYNCHRONIZED",
+        "RUN_BLOCKED"
+      ],
+      "BOOTSTRAP": [
+        "VERIFY_PRIOR_STATE",
+        "RUN_BLOCKED"
+      ],
+      "CHECKPOINT_COMMITTED": [
+        "EVALUATION_READY",
+        "LOAD_BATCH",
+        "RUN_COMPLETE",
+        "RUN_BLOCKED"
+      ],
+      "EVALUATION_COMPLETE": [
+        "EXTRACTION_READY",
+        "LOAD_BATCH",
+        "RUN_COMPLETE",
+        "RUN_BLOCKED"
+      ],
+      "EVALUATION_READY": [
+        "EVALUATION_COMPLETE",
+        "RUN_BLOCKED"
+      ],
+      "EXTRACTION_COMPLETE": [
+        "LOAD_BATCH",
+        "RUN_COMPLETE",
+        "RUN_BLOCKED"
+      ],
+      "EXTRACTION_READY": [
+        "EXTRACTION_COMPLETE",
+        "RUN_BLOCKED"
+      ],
+      "GRADIENTS_SYNCHRONIZED": [
+        "UPDATE_VALIDATED",
+        "RUN_BLOCKED"
+      ],
+      "INITIALIZE_DISTRIBUTED": [
+        "LOAD_CONFIGURATION",
+        "RUN_BLOCKED"
+      ],
+      "LOAD_BATCH": [
+        "P1_MANIFOLD_READY",
+        "RUN_BLOCKED"
+      ],
+      "LOAD_CONFIGURATION": [
+        "RESTORE_OR_INITIALIZE",
+        "RUN_BLOCKED"
+      ],
+      "LOSS_ASSEMBLED": [
+        "BACKWARD_COMPLETE",
+        "RUN_BLOCKED"
+      ],
+      "P1_MANIFOLD_READY": [
+        "P2_STATE_INITIALIZED",
+        "RUN_BLOCKED"
+      ],
+      "P2_STATE_INITIALIZED": [
+        "P3_STATE_CONVERGED",
+        "RUN_BLOCKED"
+      ],
+      "P3_STATE_CONVERGED": [
+        "LOSS_ASSEMBLED",
+        "RUN_BLOCKED"
+      ],
+      "RESTORE_OR_INITIALIZE": [
+        "LOAD_BATCH",
+        "RUN_BLOCKED"
+      ],
+      "UPDATE_COMMITTED": [
+        "CHECKPOINT_COMMITTED",
+        "EVALUATION_READY",
+        "LOAD_BATCH",
+        "RUN_COMPLETE",
+        "RUN_BLOCKED"
+      ],
+      "UPDATE_VALIDATED": [
+        "UPDATE_COMMITTED",
+        "RUN_BLOCKED"
+      ],
+      "VERIFY_PRIOR_STATE": [
+        "INITIALIZE_DISTRIBUTED",
+        "RUN_BLOCKED"
+      ]
+    },
+    "persisted_fields": [
+      "current_state",
+      "transition_history",
+      "optimizer_step",
+      "data_cursor",
+      "checkpoint_generation",
+      "contract_hashes"
+    ],
+    "states": [
+      "BOOTSTRAP",
+      "VERIFY_PRIOR_STATE",
+      "INITIALIZE_DISTRIBUTED",
+      "LOAD_CONFIGURATION",
+      "RESTORE_OR_INITIALIZE",
+      "LOAD_BATCH",
+      "P1_MANIFOLD_READY",
+      "P2_STATE_INITIALIZED",
+      "P3_STATE_CONVERGED",
+      "LOSS_ASSEMBLED",
+      "BACKWARD_COMPLETE",
+      "GRADIENTS_SYNCHRONIZED",
+      "UPDATE_VALIDATED",
+      "UPDATE_COMMITTED",
+      "CHECKPOINT_COMMITTED",
+      "EVALUATION_READY",
+      "EVALUATION_COMPLETE",
+      "EXTRACTION_READY",
+      "EXTRACTION_COMPLETE",
+      "RUN_COMPLETE",
+      "RUN_BLOCKED"
+    ]
+  },
+  "tensor_flow": [
+    "P1 independent conditioning manifold and shared xi chart",
+    "P2 tensor-ring initialization",
+    "P3 implicit Gonzalez solve and implicit adjoint",
+    "P4 process mesh, halo exchange, view composition, and direct NCCL",
+    "P5 objective, optimizer, checkpoint, evaluation, and extraction"
+  ],
+  "trellis_output": {
+    "feature_coordinates": "INT32[M,4] ordered batch,z,y,x",
+    "feature_dtype": "BF16",
+    "feature_physical_archive": {
+      "indices": "UINT8[M,3] ordered x,y,z",
+      "patchtokens": "FLOAT16[M,1024]"
+    },
+    "inverse": "deterministic FP32 SVD minimum-norm pseudoinverse",
+    "learned_decoder_added": false,
+    "structured_coordinates": "INT32[M,4] ordered batch,z,y,x",
+    "structured_dtype": "BF16",
+    "structured_physical_archive": {
+      "mean": "FLOAT32[8,16,16,16]"
+    }
+  },
+  "version": 1,
+  "vggt_output": {
+    "confidence": "FP32[B,V,H,W]",
+    "depth": "FP32[B,V,H,W]",
+    "normal": "FP32[B,V,H,W,3]",
+    "point_map": "FP32[B,V,H,W,3]",
+    "point_rule": "camera_center+expected_depth*metric_normalized_ray_direction",
+    "source_tensors_modified": false
+  }
+}

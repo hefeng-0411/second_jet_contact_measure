@@ -3,6 +3,7 @@ import json
 
 from second_jet_contact_measure.data.manifold_loader import Protocol1Batch
 from second_jet_contact_measure.diagnostics.protocol_state import hash_file, read_state
+from second_jet_contact_measure.refactor.protocol6_transaction import load_transaction
 
 
 def test_protocol1_contract_compatibility(paths):
@@ -18,17 +19,24 @@ def test_protocol1_contract_compatibility(paths):
         ((1, 2, 3), None),
         ((1, 2, 3), 4),
         ((1, 2, 3, 4), None),
+        ((1, 2, 3, 4, 5), None),
+        ((1, 2, 3, 4, 5), 6),
+        ((1, 2, 3, 4, 5, 6), None),
     }
-    assert state["protocol_status"]["1"] == "complete"
+    assert state["protocol_status"]["1"] in {"complete", "complete_resealed"}
     if state["active_protocol"] == 2:
         assert state["protocol_status"]["2"] == "authorized"
         assert state["protocol_status"]["3"] == "locked"
     elif state["active_protocol"] is None and state["completed_protocols"] == [1, 2]:
-        assert state["protocol_status"]["2"] == "complete"
+        assert state["protocol_status"]["2"] in {"complete", "complete_resealed"}
         assert state["protocol_status"]["3"] == "awaiting_authorization"
     else:
-        assert state["protocol_status"]["2"] == "complete"
-        assert state["protocol_status"]["3"] in {"authorized", "complete"}
+        assert state["protocol_status"]["2"] in {"complete", "complete_resealed"}
+        assert state["protocol_status"]["3"] in {
+            "authorized",
+            "complete",
+            "complete_resealed",
+        }
     assert state["interface_contracts"]["protocol1"]["sha256"] == hash_file(
         contract_path
     )
@@ -53,6 +61,11 @@ def test_protocol1_contract_compatibility(paths):
 
 def test_protocol1_immutable_interface_hashes(paths):
     state = read_state(paths.engine_root / "EXECUTION_STATE.json")
+    transaction = (
+        load_transaction(paths.engine_root)
+        if state.get("integrity_state") == "REFRACTOR_OPEN"
+        else None
+    )
     immutable = (
         "data/manifold_loader.py",
         "data/sparse_archives.py",
@@ -61,4 +74,7 @@ def test_protocol1_immutable_interface_hashes(paths):
         "contracts/protocol1_contract.json",
     )
     for relative in immutable:
-        assert state["source_hashes"][relative] == hash_file(paths.engine_root / relative)
+        expected = state["source_hashes"][relative]
+        if transaction is not None and relative in transaction.modified_files:
+            expected = transaction.modified_files[relative]["current_sha256"]
+        assert expected == hash_file(paths.engine_root / relative)

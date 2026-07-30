@@ -9,6 +9,7 @@ import time
 
 import torch
 
+from ..profiling.nvtx import profile_range
 from .lpips_metric import LocalLPIPSAlex
 from .metric_accumulator import MetricAccumulator
 from .metric_reduction import reduce_accumulator
@@ -22,6 +23,7 @@ def _synchronized_time(reference: torch.Tensor) -> float:
     return time.perf_counter()
 
 
+@profile_range("P5 metrics")
 def evaluate_images(
     prediction: torch.Tensor,
     target: torch.Tensor,

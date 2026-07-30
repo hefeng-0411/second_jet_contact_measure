@@ -9,6 +9,7 @@ from typing import Sequence
 import numpy as np
 import torch
 
+from ..profiling.nvtx import profile_range
 from ..errors import SparseArchiveError
 
 
@@ -80,6 +81,7 @@ def _pack_values(values: torch.Tensor) -> tuple[torch.Tensor, int]:
     return packed.contiguous(), logical
 
 
+@profile_range("P1 sparse archive load")
 def load_feature_archives(
     paths: Sequence[Path],
     lattice_shape: tuple[int, int, int] = (64, 64, 64),

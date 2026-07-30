@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 from .artifact_schema import ArtifactSchema
@@ -42,6 +43,7 @@ def _bytewise_names(paths: list[Path]) -> list[str]:
     return sorted((path.name for path in paths), key=lambda name: name.encode())
 
 
+@lru_cache(maxsize=4)
 def build_uid_manifest(schema: ArtifactSchema) -> UIDManifest:
     """Retain the 1,357 archive-backed UIDs and record missing paths without filtering.
 

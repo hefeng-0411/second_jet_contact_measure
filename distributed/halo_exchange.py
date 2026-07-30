@@ -7,6 +7,7 @@ from collections.abc import Callable
 import torch
 import torch.distributed as dist
 
+from ..profiling.nvtx import annotated_range, profile_range
 from .halo_buffers import AxisBuffers, HaloBuffers
 from .neighbors import NeighborMap
 from .streams import DistributedStreams
@@ -41,18 +42,21 @@ def _communicate(
         request.wait()
 
 
+@profile_range("P4 halo pack")
 def _pack_x(local: torch.Tensor, buffers: HaloBuffers) -> None:
     width = buffers.width
     buffers.x.send_minus.copy_(local[:, :, :, :width, :])
     buffers.x.send_plus.copy_(local[:, :, :, -width:, :])
 
 
+@profile_range("P4 halo pack")
 def _pack_y(extended: torch.Tensor, buffers: HaloBuffers) -> None:
     width = buffers.width
     buffers.y.send_minus.copy_(extended[:, :, :width, :, :])
     buffers.y.send_plus.copy_(extended[:, :, -width:, :, :])
 
 
+@profile_range("P4 halo pack")
 def _pack_z(extended: torch.Tensor, buffers: HaloBuffers) -> None:
     width = buffers.width
     buffers.z.send_minus.copy_(extended[:, :width, :, :, :])
@@ -83,36 +87,57 @@ def gather_halo(
         _pack_x(local, buffers)
         if streams:
             streams.pack_complete.record(halo_stream)
-        requests = _post_communication(buffers.x, neighbors.for_axis("x"), group)
+        with annotated_range("P4 halo communication"):
+            requests = _post_communication(
+                buffers.x, neighbors.for_axis("x"), group
+            )
     # The callback executes only on the owned interior and may run while NCCL
     # progresses the x-face transfer on the dedicated halo stream.
     if interior_work is not None:
         with torch.cuda.stream(compute_stream):
             interior_work()
-    for request in requests:
-        request.wait()
+    with annotated_range("P4 halo communication"):
+        for request in requests:
+            request.wait()
     with torch.cuda.stream(halo_stream):
-        if neighbors.x_minus is not None:
-            buffers.extended_x[:, :, :, :width, :].copy_(buffers.x.recv_minus)
-        if neighbors.x_plus is not None:
-            buffers.extended_x[:, :, :, width + nx :, :].copy_(buffers.x.recv_plus)
+        with annotated_range("P4 halo unpack"):
+            if neighbors.x_minus is not None:
+                buffers.extended_x[:, :, :, :width, :].copy_(
+                    buffers.x.recv_minus
+                )
+            if neighbors.x_plus is not None:
+                buffers.extended_x[:, :, :, width + nx :, :].copy_(
+                    buffers.x.recv_plus
+                )
         buffers.extended_y.zero_()
         buffers.extended_y[:, :, width : width + ny, :, :].copy_(buffers.extended_x)
         _pack_y(buffers.extended_x, buffers)
-        _communicate(buffers.y, neighbors.for_axis("y"), group)
-        if neighbors.y_minus is not None:
-            buffers.extended_y[:, :, :width, :, :].copy_(buffers.y.recv_minus)
-        if neighbors.y_plus is not None:
-            buffers.extended_y[:, :, width + ny :, :, :].copy_(buffers.y.recv_plus)
+        with annotated_range("P4 halo communication"):
+            _communicate(buffers.y, neighbors.for_axis("y"), group)
+        with annotated_range("P4 halo unpack"):
+            if neighbors.y_minus is not None:
+                buffers.extended_y[:, :, :width, :, :].copy_(
+                    buffers.y.recv_minus
+                )
+            if neighbors.y_plus is not None:
+                buffers.extended_y[:, :, width + ny :, :, :].copy_(
+                    buffers.y.recv_plus
+                )
 
         buffers.extended_z.zero_()
         buffers.extended_z[:, width : width + nz, :, :, :].copy_(buffers.extended_y)
         _pack_z(buffers.extended_y, buffers)
-        _communicate(buffers.z, neighbors.for_axis("z"), group)
-        if neighbors.z_minus is not None:
-            buffers.extended_z[:, :width, :, :, :].copy_(buffers.z.recv_minus)
-        if neighbors.z_plus is not None:
-            buffers.extended_z[:, width + nz :, :, :, :].copy_(buffers.z.recv_plus)
+        with annotated_range("P4 halo communication"):
+            _communicate(buffers.z, neighbors.for_axis("z"), group)
+        with annotated_range("P4 halo unpack"):
+            if neighbors.z_minus is not None:
+                buffers.extended_z[:, :width, :, :, :].copy_(
+                    buffers.z.recv_minus
+                )
+            if neighbors.z_plus is not None:
+                buffers.extended_z[:, width + nz :, :, :, :].copy_(
+                    buffers.z.recv_plus
+                )
         if streams:
             streams.receive_complete.record(halo_stream)
             compute_stream.wait_event(streams.receive_complete)

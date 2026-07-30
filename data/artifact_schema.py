@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import asdict, dataclass
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -136,6 +137,7 @@ def _ply_header(path: Path) -> tuple[str, ...] | None:
     )
 
 
+@lru_cache(maxsize=4)
 def discover_artifact_schema(dataset_root: Path) -> ArtifactSchema:
     """Inspect actual JSON, NPZ, and PLY artifacts before parser fixation."""
     physical = discover_physical_root(dataset_root)

@@ -1,0 +1,95 @@
+{
+  "a100_migration": {
+    "status": "passed",
+    "throughput_status": "unmeasured"
+  },
+  "assets": {
+    "active_support_count": 64,
+    "mass_maximum": 12.566813468933105,
+    "mass_minimum": 12.566793441772461,
+    "mesh_faces": 42,
+    "mesh_vertices": 37
+  },
+  "build": {
+    "bytes": 839493,
+    "member_count": 461,
+    "path": "/mnt/sda/hf/MVG/Base/MeshFleet/second_jet_contact_measure/dist/second_jet_contact_measure-0.6.0-cp310-cp310-linux_x86_64.whl",
+    "required_members_present": true,
+    "sha256": "d82844fd8d9866becd37577b26a10b2e2ef4caee90a76e99a1899efe3397501b",
+    "sm_80": true,
+    "sm_86": true
+  },
+  "contracts": {
+    "prior_hashes_preserved": true,
+    "protocol6_sha256": "51ffef2962fb093a0c6a9dba333822d8bb00fbeb0f763f5c25ffaf767f7ba3c6",
+    "required_sections_present": true
+  },
+  "mode": "strict_deterministic",
+  "numerical": {
+    "adjoint_residual_maximum": 3.753599861489043e-12,
+    "checkpoint_roundtrip_exact": true,
+    "gmres_iterations": [
+      0
+    ],
+    "implicit_residual_maximum": 2.005855392894773e-08,
+    "newton_iterations": [
+      0
+    ]
+  },
+  "performance": {
+    "P1_absolute_delta_seconds": -1.112963207251596,
+    "P1_relative_reduction": 0.8534852105637386,
+    "baseline_P1_seconds": 1.3040216672488896,
+    "elapsed_relative_reduction": 0.357050507187797,
+    "final_P1_seconds": 0.19105845999729354,
+    "final_elapsed_seconds": 4.700583101992379,
+    "reference_elapsed_seconds": 7.310967898010858,
+    "retained": [
+      "P6-D01"
+    ]
+  },
+  "production_gate": "passed",
+  "profiling": {
+    "ncu_hardware_counter_status": "counter_permission_denied",
+    "profile_status": "passed",
+    "required_range_count": 32
+  },
+  "pytest": {
+    "passed": 134,
+    "returncode": 0,
+    "status": "passed",
+    "summary_tail": "........................................................................ [ 53%]\n..............................................................           [100%]\n134 passed in 19.58s\n"
+  },
+  "quality": {
+    "absolute_deltas": {
+      "eval_70_LPIPS": 0.0,
+      "eval_70_PSNR": 0.0,
+      "eval_70_SSIM": 0.0,
+      "eval_90_LPIPS": 0.0,
+      "eval_90_PSNR": 0.0,
+      "eval_90_SSIM": 0.0,
+      "gradient_norm": 0.0,
+      "terminal_energy": 0.0,
+      "training_objective": 0.0
+    },
+    "bootstrap_confidence_interval": [
+      0.0,
+      0.0
+    ],
+    "failure_count": 0,
+    "improved_uid_count": 0,
+    "mean_delta": 0.0,
+    "median_delta": 0.0,
+    "paired_uid": "001f842de61f316d9cf53446ee30bb120ba9d830de2a9f29e6b1e88352f41c53",
+    "regressed_uid_count": 0,
+    "standard_deviation": 0.0
+  },
+  "regressions": [],
+  "status": "passed",
+  "transaction_id": "p6-5b93f9e36fa3-fed97e053b2c",
+  "transaction_scope": {
+    "reconciled_changes": 103,
+    "verified_unchanged": 245
+  },
+  "zero_truncation_files_checked": 102
+}

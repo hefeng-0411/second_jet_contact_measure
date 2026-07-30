@@ -5,9 +5,11 @@ from __future__ import annotations
 import torch
 import torch.distributed as dist
 
+from ..profiling.nvtx import profile_range
 from .process_mesh import ProcessMesh
 
 
+@profile_range("P4 view reduction")
 def reduce_view_statistics(
     statistic: torch.Tensor, mesh: ProcessMesh, *, asynchronous: bool = False
 ):

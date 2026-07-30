@@ -15,6 +15,7 @@ from ..errors import VGGTBridgeError
 from ..geometry.camera import NormalizedCameras
 from ..geometry.coordinate_chart import CoordinateChart
 from ..geometry.rays import RayBundle
+from ..profiling.nvtx import profile_range
 
 
 @dataclass(frozen=True)
@@ -139,6 +140,7 @@ class VGGTGeometryBridge:
         self._model = model
         return model
 
+    @profile_range("P1 VGGT")
     def infer(
         self,
         conditioning_images: torch.Tensor,

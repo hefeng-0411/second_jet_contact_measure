@@ -11,6 +11,7 @@ import torch
 import torch.distributed as dist
 
 from ..config.protocol4 import Protocol4Config
+from ..refactor.protocol6_transaction import authorize_runtime
 from .distributed_engine import DistributedEngine
 from .evaluate import evaluate
 from .checkpoint import load_checkpoint, save_checkpoint
@@ -29,7 +30,15 @@ def main() -> None:
     parser.add_argument("--mode", choices=("validate", "train", "infer", "evaluate"), default="validate")
     parser.add_argument("--resume")
     parser.add_argument("--checkpoint-output")
+    parser.add_argument("--protocol6-refactor-transaction")
     args = parser.parse_args()
+    root = Path(__file__).resolve().parents[1]
+    authorize_runtime(
+        root,
+        args.protocol6_refactor_transaction,
+        purpose="legacy distributed production entrypoint",
+        production=True,
+    )
     config = load_config(args.config)
     local_rank = int(os.environ.get("LOCAL_RANK", "0"))
     torch.cuda.set_device(local_rank)
@@ -50,7 +59,6 @@ def main() -> None:
     )
     if args.checkpoint_output:
         contract_hashes = {}
-        root = Path(__file__).resolve().parents[1]
         import hashlib
         for number in range(1, 5):
             path = root / "contracts" / f"protocol{number}_contract.json"
