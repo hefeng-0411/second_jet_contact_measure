@@ -1,1 +1,0 @@
-{"spatial_tile":512,"normal_block":16,"curvature_block":16,"appearance_block":16,"active_mass_threshold":0.00001,"contact_confidence_threshold":0.05,"mesh_threshold":12.5668,"minimum_mesh_area":1e-12,"relative_svd_threshold":1e-6,"tangent_scale":0.75,"curvature_scale":1.0,"normal_scale":0.2,"minimum_gaussian_scale":0.0001,"maximum_gaussian_scale":0.25}

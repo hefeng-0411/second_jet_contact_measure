@@ -1,7 +1,0 @@
-# ninja log v7
-13	14766	1785393713281617334	/mnt/sda/hf/MVG/Base/MeshFleet/second_jet_contact_measure/build/temp.linux-x86_64-cpython-310/kernels/bindings.o	e9a72054ab9b539b
-13	71881	1785393713281617334	/mnt/sda/hf/MVG/Base/MeshFleet/second_jet_contact_measure/build/temp.linux-x86_64-cpython-310/kernels/image_jets_cuda.o	4230ed3a80e8ef25
-14	72304	1785393713281617334	/mnt/sda/hf/MVG/Base/MeshFleet/second_jet_contact_measure/build/temp.linux-x86_64-cpython-310/kernels/ray_lift_cuda.o	69faa429d1a38af5
-17	14502	1785407084727525947	/mnt/sda/hf/MVG/Base/MeshFleet/second_jet_contact_measure/build/temp.linux-x86_64-cpython-310/kernels/bindings.o	14a76c107d09b126
-18	79876	1785407150068233543	/mnt/sda/hf/MVG/Base/MeshFleet/second_jet_contact_measure/build/temp.linux-x86_64-cpython-310/kernels/ray_lift_cuda.o	480648b72e07b06b
-17	80319	1785407150524238487	/mnt/sda/hf/MVG/Base/MeshFleet/second_jet_contact_measure/build/temp.linux-x86_64-cpython-310/kernels/image_jets_cuda.o	4e2dabf8ce5a5098

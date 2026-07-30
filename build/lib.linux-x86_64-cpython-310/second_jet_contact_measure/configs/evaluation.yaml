@@ -1,1 +1,0 @@
-{"manifolds":["eval_70","eval_90"],"view_microbatch":8,"save_rendered_pngs":false,"save_depth_maps":true,"save_point_maps":true,"permit_partial_metrics":false,"ssim_kernel_size":11,"ssim_sigma":1.5}

@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.pyo
+*.so
+*.o
+build/
+dist/
+*.egg-info/
+*.whl
+.ipynb_checkpoints/
+.ninja_deps
+.ninja_log
+checkpoint/
