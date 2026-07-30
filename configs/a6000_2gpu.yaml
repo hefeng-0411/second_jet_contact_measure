@@ -1,0 +1,1 @@
+{"world_size":2,"spatial_size":2,"view_size":1,"lattice_shape":[32,32,32],"conditioning_views":24,"halo_width":2,"backend":"nccl","batch_size":1,"memory_budget_gib":44,"checkpoint_root":"checkpoints","kernel_tuning":"sm86"}

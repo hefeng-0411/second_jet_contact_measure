@@ -1,0 +1,336 @@
+{
+  "contract": "protocol1_manifold_data_ingestion_and_geometric_lifting",
+  "contract_version": 2,
+  "coordinate_chart": {
+    "artifact_world_to_xi": "xi = D_box^-1 (x - c_box)",
+    "full_and_conditioning_share_chart_per_uid": true,
+    "pullback_metric": "G_box = D_box^T D_box",
+    "raw_object_to_xi": "H_raw_to_xi = H_box H_artifact",
+    "validity_mask": "box_validity_mask"
+  },
+  "loading_policy": {
+    "active_uid_count": 1357,
+    "missing_camera_json": "identity camera and intrinsic slots; false camera validity",
+    "missing_image_png": "zero UINT8 RGBA slot; false image validity",
+    "missing_sparse_npz": "zero-row canonical archive with repeated offsets; false archive validity",
+    "name": "tolerant_loading_strict_masking",
+    "uid_retention": "all archive-universe UIDs remain active"
+  },
+  "public_record": "second_jet_contact_measure.data.manifold_loader.Protocol1Batch",
+  "runtime_metadata": {
+    "coverage": "every non-optional instantiated public tensor",
+    "field": "Protocol1Batch.tensor_contracts",
+    "per_tensor_properties": [
+      "logical_shape",
+      "physical_shape",
+      "dtype",
+      "device",
+      "stride",
+      "memory_format",
+      "contiguous",
+      "coordinate_chart",
+      "validity_mask",
+      "later_ownership"
+    ]
+  },
+  "tensor_groups": {
+    "cameras": {
+      "conditioning_extrinsics_normalized": {
+        "chart": "xi",
+        "dtype": "torch.float32",
+        "logical_shape": [
+          "B",
+          24,
+          4,
+          4
+        ],
+        "validity_mask": "conditioning_camera_validity_mask"
+      },
+      "conditioning_extrinsics_raw": {
+        "chart": "artifact_world",
+        "dtype": "torch.float32",
+        "logical_shape": [
+          "B",
+          24,
+          4,
+          4
+        ],
+        "validity_mask": "conditioning_camera_validity_mask"
+      },
+      "conditioning_intrinsics": {
+        "chart": "conditioning_ray_pixels_518",
+        "dtype": "torch.float32",
+        "logical_shape": [
+          "B",
+          24,
+          3,
+          3
+        ],
+        "validity_mask": "conditioning_camera_validity_mask"
+      },
+      "conditioning_source_intrinsics": {
+        "chart": "conditioning_source_pixels_1024",
+        "dtype": "torch.float32",
+        "logical_shape": [
+          "B",
+          24,
+          3,
+          3
+        ],
+        "validity_mask": "conditioning_camera_validity_mask"
+      },
+      "full_extrinsics_normalized": {
+        "chart": "xi",
+        "dtype": "torch.float32",
+        "logical_shape": [
+          "B",
+          150,
+          4,
+          4
+        ],
+        "validity_mask": "full_camera_validity_mask"
+      },
+      "full_extrinsics_raw": {
+        "chart": "artifact_world",
+        "dtype": "torch.float32",
+        "logical_shape": [
+          "B",
+          150,
+          4,
+          4
+        ],
+        "validity_mask": "full_camera_validity_mask"
+      },
+      "full_intrinsics": {
+        "chart": "full_pixels_512",
+        "dtype": "torch.float32",
+        "logical_shape": [
+          "B",
+          150,
+          3,
+          3
+        ],
+        "validity_mask": "full_camera_validity_mask"
+      }
+    },
+    "images": {
+      "conditioning_images_cuda": {
+        "dtype": "torch.bfloat16",
+        "logical_shape": [
+          "B",
+          24,
+          4,
+          518,
+          518
+        ],
+        "memory_format": "channels_last_on_flattened_BV",
+        "physical_shape": [
+          "B*24",
+          4,
+          518,
+          518
+        ],
+        "validity_mask": "conditioning_image_validity_mask"
+      },
+      "conditioning_images_host_pinned": {
+        "dtype": "torch.uint8",
+        "logical_shape": [
+          "B",
+          24,
+          4,
+          1024,
+          1024
+        ],
+        "memory_format": "pinned_channels_last_on_flattened_BV",
+        "physical_shape": [
+          "B*24",
+          4,
+          1024,
+          1024
+        ],
+        "validity_mask": "conditioning_image_validity_mask"
+      },
+      "full_images_host_pinned": {
+        "dtype": "torch.uint8",
+        "logical_shape": [
+          "B",
+          150,
+          4,
+          512,
+          512
+        ],
+        "memory_format": "pinned_channels_last_on_flattened_BV",
+        "physical_shape": [
+          "B*150",
+          4,
+          512,
+          512
+        ],
+        "validity_mask": "full_image_validity_mask"
+      }
+    },
+    "rays": {
+      "conditioning_ray_directions_x_y_z": {
+        "chart": "xi_metric_unit",
+        "dtype": "torch.float32",
+        "logical_shape_each": [
+          "B",
+          24,
+          518,
+          518
+        ],
+        "physical_shape_each": [
+          "B*24*518*518"
+        ],
+        "pullback_metric": "box_metric",
+        "validity_mask": "conditioning_geometry_validity_mask"
+      },
+      "full_ray_directions_x_y_z": {
+        "chart": "xi_metric_unit",
+        "dtype": "torch.float32",
+        "logical_shape_each": [
+          "B",
+          150,
+          512,
+          512
+        ],
+        "physical_shape_each": [
+          "B*150*512*512"
+        ],
+        "pullback_metric": "box_metric",
+        "validity_mask": "full_geometry_validity_mask"
+      }
+    },
+    "derived_conditioning_geometry": {
+      "contact_positions_soa": {
+        "fields": [
+          "ray_contact_positions_x",
+          "ray_contact_positions_y",
+          "ray_contact_positions_z"
+        ],
+        "logical_shape_each": [
+          "B",
+          24,
+          518,
+          518,
+          "Q"
+        ],
+        "validity_mask": "contact_validity_mask"
+      },
+      "contact_scalar_fields": {
+        "depths": "ray_contact_depths",
+        "logical_shape": [
+          "B",
+          24,
+          518,
+          518,
+          "Q"
+        ],
+        "validity_mask": "contact_validity_mask",
+        "weights": "ray_contact_weights"
+      },
+      "image_jets_packed": {
+        "logical_shape": [
+          "B",
+          24,
+          518,
+          518,
+          32
+        ],
+        "validity_mask": "conditioning_geometry_validity_mask"
+      },
+      "vggt": {
+        "confidence": "vggt_confidence",
+        "depth": "vggt_depth_metric",
+        "logical_map_shape": [
+          "B",
+          24,
+          518,
+          518
+        ],
+        "points": "vggt_points_normalized",
+        "ray_consistency": "ray_consistency",
+        "validity_mask": "conditioning_geometry_validity_mask"
+      }
+    },
+    "sparse": {
+      "features": {
+        "coordinates": "features_coordinates",
+        "offsets": "features_offsets",
+        "positions": "features_positions_normalized",
+        "validity_mask": "feature_validity_mask",
+        "values": "features_values"
+      },
+      "structured_latents": {
+        "coordinates": "ss_coordinates",
+        "offsets": "ss_offsets",
+        "positions": "ss_positions_normalized",
+        "validity_mask": "ss_validity_mask",
+        "values": "ss_values"
+      },
+      "voxels": {
+        "offsets": "voxel_offsets_optional",
+        "positions": "voxel_points_optional",
+        "validity_mask": "voxel_validity_mask"
+      }
+    }
+  },
+  "validity_masks": {
+    "artifact_affine_validity_mask": [
+      "B"
+    ],
+    "box_validity_mask": [
+      "B"
+    ],
+    "conditioning_camera_validity_mask": [
+      "B",
+      24
+    ],
+    "conditioning_geometry_validity_mask": [
+      "B",
+      24
+    ],
+    "conditioning_image_validity_mask": [
+      "B",
+      24
+    ],
+    "contact_validity_mask": [
+      "B*24*518*518"
+    ],
+    "feature_validity_mask": [
+      "B"
+    ],
+    "full_camera_validity_mask": [
+      "B",
+      150
+    ],
+    "full_geometry_validity_mask": [
+      "B",
+      150
+    ],
+    "full_image_validity_mask": [
+      "B",
+      150
+    ],
+    "ss_validity_mask": [
+      "B"
+    ],
+    "voxel_validity_mask": [
+      "B"
+    ]
+  },
+  "view_manifolds": {
+    "conditioning": {
+      "camera_sampling": "independent_variable_radius",
+      "index_set": "[0,23]",
+      "view_count": 24
+    },
+    "exact_camera_overlap": 0,
+    "full": {
+      "camera_sampling": "independent_fixed_radius_hammersley",
+      "index_set": "[0,149]",
+      "view_count": 150
+    },
+    "index_mapping_between_banks": null
+  }
+}

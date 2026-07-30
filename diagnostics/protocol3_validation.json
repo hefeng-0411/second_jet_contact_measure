@@ -1,0 +1,16 @@
+{
+  "dense_hessian_materialized": false,
+  "dense_jacobian_materialized": false,
+  "failures": [],
+  "protocol4_process_groups_created": false,
+  "residuals": {
+    "F_plus_relative": 1.4882863069942687e-05,
+    "adjoint_residual": 5.281116841615585e-07,
+    "dissipation_margin": 0.002589782467111945,
+    "energy_increase": -2.3283064365386963e-10,
+    "gonzalez_chain": 0.0,
+    "newton_residual": 8.327812395236833e-08,
+    "skew_quadratic": 2.0463630789890885e-12
+  },
+  "status": "passed"
+}

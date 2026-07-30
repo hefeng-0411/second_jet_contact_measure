@@ -1,0 +1,14 @@
+{
+  "bspline_seconds": 0.11669703600273351,
+  "contraction_seconds": 0.07407951300046989,
+  "core_master_plus_storage_bytes": 3187200,
+  "custom_protocol2_cuda_kernel": false,
+  "density_finite": true,
+  "device": "cuda:0",
+  "device_name": "NVIDIA RTX A6000",
+  "kernel_decision": "Direct PyTorch tensor contractions retained: the compact-support reference is complete and no Protocol 2-specific kernel has yet demonstrated a measured parity-preserving speedup.",
+  "peak_cuda_bytes": 164984832,
+  "queries_per_second": 55291.940161296945,
+  "query_count": 4096,
+  "status": "passed"
+}

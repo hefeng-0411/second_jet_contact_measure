@@ -1,0 +1,30 @@
+{
+  "backward_seconds": 0.5063258609989134,
+  "custom_protocol3_cuda_kernel": false,
+  "device": "cuda:0",
+  "device_name": "NVIDIA RTX A6000",
+  "energy_after": 0.001236154930666089,
+  "energy_before": 0.001236154930666089,
+  "energy_monotone": true,
+  "finite_state_gradients": true,
+  "finite_time_step_gradient": true,
+  "forward_seconds": 0.27700398299930384,
+  "kernel_decision": "Direct PyTorch local actions retained; no measured parity-preserving Protocol 3 kernel speedup justified an extension.",
+  "lattice_shape": [
+    8,
+    8,
+    8
+  ],
+  "logical_ranks": [
+    4,
+    4,
+    4
+  ],
+  "padded_ranks": [
+    16,
+    16,
+    16
+  ],
+  "peak_cuda_bytes": 19750912,
+  "status": "passed"
+}

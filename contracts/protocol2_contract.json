@@ -1,0 +1,293 @@
+{
+  "basis_contract": {
+    "appearance": {
+      "dimension": 16,
+      "ordering": "constant followed by channel-cycled powers of tanh(appearance)"
+    },
+    "curvature": {
+      "dimension": 10,
+      "invariants": [
+        "H=0.5*trace(B)",
+        "K=0.5*((trace(B))^2-trace(B^2))"
+      ],
+      "ordering": "total degree 0..3, descending H exponent within degree",
+      "total_degree": 3
+    },
+    "normal": {
+      "dimension": 16,
+      "max_degree": 3,
+      "ordering": "real spherical harmonics: l ascending, m=-l..l"
+    },
+    "spatial": {
+      "domain": [
+        -1,
+        1
+      ],
+      "first_derivative_order": [
+        "value",
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "first_shape": [
+        "Qc",
+        64,
+        4
+      ],
+      "index_shape": [
+        "Qc",
+        64
+      ],
+      "indices_dtype": "torch.int32",
+      "lattice_shape_N1_N2_N3": [
+        32,
+        32,
+        32
+      ],
+      "maximum_support": 64,
+      "second_derivative_order": [
+        "dxx",
+        "dxy",
+        "dxz",
+        "dyy",
+        "dyz",
+        "dzz",
+        "euclidean_laplacian",
+        "metric_laplacian"
+      ],
+      "second_shape": [
+        "Qc",
+        64,
+        8
+      ],
+      "spacing": "Delta_d=2/(N_d-1)",
+      "values_dtype": "torch.bfloat16",
+      "values_shape": [
+        "Qc",
+        64
+      ]
+    }
+  },
+  "contact_contract": {
+    "basis_inputs": {
+      "appearance": [
+        "Q",
+        16
+      ],
+      "curvature": [
+        "Q",
+        10
+      ],
+      "normal": [
+        "Q",
+        16
+      ],
+      "spatial_indices": [
+        "Q",
+        64
+      ],
+      "spatial_values": [
+        "Q",
+        64
+      ]
+    },
+    "feature_dimension": 64,
+    "feature_storage_dtype": "torch.bfloat16",
+    "reliability": "a=Mcond*Mfg*confidence*anchor_density*quadrature_weight; normalize per ray",
+    "reliability_jacobians": {
+      "jvp": "second_jet_contact_measure.contact.reliability.reliability_jvp",
+      "vjp": "second_jet_contact_measure.contact.reliability.reliability_vjp"
+    },
+    "segmented_reduction": "stable sort followed by contiguous-run FP32 sums; no unordered atomics",
+    "spatial_moment_sources": [
+      "ray contacts",
+      "feature anchors",
+      "sparse-structure anchors",
+      "optional physical voxel anchors"
+    ]
+  },
+  "contract": "protocol2_tensor_ring_compression_and_spatial_initialization",
+  "contract_version": 1,
+  "core_layouts": {
+    "GB": {
+      "logical_shape": [
+        "B",
+        16,
+        10,
+        16
+      ],
+      "physical_shape": [
+        "B",
+        10,
+        16,
+        16
+      ],
+      "stride": [
+        2560,
+        256,
+        16,
+        1
+      ]
+    },
+    "Ga": {
+      "logical_shape": [
+        "B",
+        16,
+        16
+      ],
+      "physical_shape": [
+        "B",
+        16,
+        16
+      ],
+      "stride": [
+        256,
+        16,
+        1
+      ]
+    },
+    "Gn": {
+      "logical_shape": [
+        "B",
+        16,
+        16,
+        16
+      ],
+      "physical_shape": [
+        "B",
+        16,
+        16,
+        16
+      ],
+      "stride": [
+        4096,
+        256,
+        16,
+        1
+      ]
+    },
+    "Gx": {
+      "logical_shape": [
+        "B",
+        32768,
+        16
+      ],
+      "physical_shape": [
+        "B",
+        32,
+        32,
+        32,
+        16
+      ],
+      "stride": [
+        524288,
+        16384,
+        512,
+        16,
+        1
+      ]
+    }
+  },
+  "dense_joint_coefficient": {
+    "materialized": false,
+    "prohibited_shape": [
+      "B",
+      32768,
+      16,
+      10,
+      16
+    ]
+  },
+  "dtype_policy": {
+    "accumulation": "torch.float32",
+    "master_cores": "torch.float32",
+    "stored_cores": "torch.bfloat16"
+  },
+  "evaluation": {
+    "contraction_order": [
+      "Ua=Ga*Eta",
+      "UB=GB*Chi*Ua",
+      "Un=Gn*Y*UB",
+      "u=Gx*Beta*Un",
+      "rho=exp(clip(u)) in FP32"
+    ],
+    "implementation": "second_jet_contact_measure.tensor_ring.contraction.contract_density"
+  },
+  "initialization": {
+    "GB": "A_B U_B + b_B",
+    "Ga": "A_a U_a + b_a",
+    "Gn": "A_n U_n + b_n",
+    "Gx": "L0 Ux + bx",
+    "implementation": "second_jet_contact_measure.tensor_ring.initialization.initialize_tensor_ring",
+    "public_entry_point": "second_jet_contact_measure.tensor_ring.pipeline.initialize_contact_measure_state"
+  },
+  "padded_component_masks": {
+    "GB": "beta<R2 and gamma<R3",
+    "Ga": "gamma<R3",
+    "Gn": "alpha<R1 and beta<R2",
+    "Gx": "alpha<R1",
+    "invariant": "all false components are exactly zero"
+  },
+  "protocol1_inputs": {
+    "coordinate_chart": "shared anisotropic bounding-box xi",
+    "required_masks": [
+      "conditioning_geometry_validity_mask",
+      "contact_validity_mask",
+      "feature_validity_mask",
+      "ss_validity_mask",
+      "voxel_validity_mask"
+    ],
+    "required_tensors": [
+      "image_jets_packed",
+      "vggt_points_normalized",
+      "conditioning_ray_directions_x",
+      "conditioning_ray_directions_y",
+      "conditioning_ray_directions_z",
+      "ray_contact_depths",
+      "ray_contact_positions_x",
+      "ray_contact_positions_y",
+      "ray_contact_positions_z",
+      "ray_contact_weights",
+      "features_positions_normalized",
+      "features_values",
+      "features_offsets",
+      "ss_positions_normalized",
+      "ss_values",
+      "ss_offsets",
+      "box_metric",
+      "box_metric_inverse",
+      "voxel_points_optional",
+      "voxel_offsets_optional"
+    ],
+    "sparse_coordinate_order": [
+      "batch",
+      "z",
+      "y",
+      "x"
+    ]
+  },
+  "public_jacobians": {
+    "ambient_curvature_jvp": "second_jet_contact_measure.geometry.curvature_operator.ambient_operator_jvp",
+    "ambient_curvature_vjp": "second_jet_contact_measure.geometry.curvature_operator.ambient_operator_vjp",
+    "core_jvp": "second_jet_contact_measure.tensor_ring.jacobians.ring_jvp",
+    "core_vjp": "second_jet_contact_measure.tensor_ring.jacobians.ring_vjp",
+    "metric_normal_jvp": "second_jet_contact_measure.geometry.metric_normals.metric_normal_jvp",
+    "metric_normal_vjp": "second_jet_contact_measure.geometry.metric_normals.metric_normal_vjp",
+    "shape_operator_jvp": "second_jet_contact_measure.geometry.curvature_operator.shape_operator_jvp",
+    "shape_operator_vjp": "second_jet_contact_measure.geometry.curvature_operator.shape_operator_vjp"
+  },
+  "ranks": {
+    "logical": [
+      16,
+      16,
+      16
+    ],
+    "padded": [
+      16,
+      16,
+      16
+    ],
+    "padding_multiple": 16
+  },
+  "state_class": "second_jet_contact_measure.tensor_ring.state.TensorRingState"
+}
