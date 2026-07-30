@@ -1,0 +1,58 @@
+{
+  "UID": "511be29a14d442a2b8c768949deae5065a38547be19ebe18140d15cea28528b4",
+  "UIDs": [
+    "511be29a14d442a2b8c768949deae5065a38547be19ebe18140d15cea28528b4",
+    "cb339b0ca33bc8d476288d55c5e311fa3f9be863c033569128cb840bba3bbaa9"
+  ],
+  "batch_size": 2,
+  "checkpoint": "/mnt/sda/hf/MVG/Base/MeshFleet/protocol5_runs/batch2_validation/checkpoints/step_000000000001",
+  "device_name": "NVIDIA RTX A6000",
+  "objective": {
+    "chain": 5.490751093989818e-22,
+    "path": 1.0407116860733368e-05,
+    "residual": 5.878457871191291e-18,
+    "skew": 6.491667552416083e-36,
+    "terminal": 1.0407116860733368e-05,
+    "total": 1.1447828910604585e-05
+  },
+  "optimizer": {
+    "clipping_factor": 1.0,
+    "gradient_norm": 0.010058649815618992,
+    "step": 1
+  },
+  "peak_cuda_bytes": 18815488,
+  "resource_plan": {
+    "allow_tf32": false,
+    "enabled": false,
+    "evaluation_view_microbatch": 8,
+    "extraction_spatial_tile": 64,
+    "minimum_free_bytes": 49920737280,
+    "minimum_total_bytes": 51033931776,
+    "numerical_policy": "FP32 masters/solver/metrics preserved; only independent batch, view-microbatch, and extraction-tile dimensions are scaled",
+    "reserve_bytes": 4294967296,
+    "target_fraction": 0.9,
+    "training_batch_size": 2,
+    "usable_bytes": 40633696256,
+    "visible_devices": "0,1",
+    "world_size": 2
+  },
+  "status": "passed",
+  "timings": {
+    "P1_load_time": 1.741683401996852,
+    "P2_initialization_time": 0.06233086199790705,
+    "P3_forward_solve_time": 0.3206413319858257,
+    "P3_implicit_backward_time": 1.9631804849923356,
+    "P4_communication_time": 0.10546660900581628,
+    "checkpoint_time": 0.5222936170030152,
+    "gradient_synchronization_and_optimizer_time": 0.1841908579954179,
+    "gradient_synchronization_time": 0.14337101599085145,
+    "implicit_steps_per_second": 0.43786253050299256,
+    "loss_assembly_time": 0.0005079679976915941,
+    "optimizer_time": 0.040686970998649485,
+    "peak_host_memory_bytes": 1132625920.0,
+    "samples_per_second": 0.4080589122334441,
+    "training_total_time": 4.901253079005983
+  },
+  "valid_sample_count": 2,
+  "world_size": 2
+}

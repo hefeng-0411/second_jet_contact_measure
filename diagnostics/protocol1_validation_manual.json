@@ -1,0 +1,195 @@
+{
+  "environment": {
+    "conda_environment": "trellis",
+    "conda_prefix": "/mnt/sda/hf/miniconda3/envs/trellis",
+    "cuda_available": true,
+    "cuda_device_count": 4,
+    "devices": [
+      {
+        "capability": [
+          8,
+          6
+        ],
+        "index": 0,
+        "name": "NVIDIA RTX A6000",
+        "total_memory": 51033931776
+      },
+      {
+        "capability": [
+          8,
+          6
+        ],
+        "index": 1,
+        "name": "NVIDIA RTX A6000",
+        "total_memory": 51033931776
+      },
+      {
+        "capability": [
+          8,
+          6
+        ],
+        "index": 2,
+        "name": "NVIDIA RTX A6000",
+        "total_memory": 51031048192
+      },
+      {
+        "capability": [
+          8,
+          6
+        ],
+        "index": 3,
+        "name": "NVIDIA RTX A6000",
+        "total_memory": 51033931776
+      }
+    ],
+    "nccl_available": true,
+    "nccl_version": "2.20.5",
+    "nvcc_output": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2022 NVIDIA Corporation\nBuilt on Wed_Sep_21_10:33:58_PDT_2022\nCuda compilation tools, release 11.8, V11.8.89\nBuild cuda_11.8.r11.8/compiler.31833905_0",
+    "nvcc_path": "/usr/local/cuda-11.8/bin/nvcc",
+    "nvidia_smi_output": "Thu Jul 30 15:17:39 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 550.67                 Driver Version: 550.67         CUDA Version: 12.4     |\n|-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA RTX A6000               Off |   00000000:31:00.0 Off |                  Off |\n| 30%   40C    P8              9W /  300W |     799MiB /  49140MiB |      0%      Default |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n|   1  NVIDIA RTX A6000               Off |   00000000:4B:00.0 Off |                  Off |\n| 30%   36C    P8              8W /  300W |      13MiB /  49140MiB |      0%      Default |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n|   2  NVIDIA RTX A6000               Off |   00000000:B1:00.0 Off |                  Off |\n| 30%   41C    P8              7W /  300W |   43858MiB /  49140MiB |      0%      Default |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n|   3  NVIDIA RTX A6000               Off |   00000000:CA:00.0 Off |                  Off |\n| 30%   42C    P8              7W /  300W |   43780MiB /  49140MiB |      0%      Default |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n                                                                                         \n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI        PID   Type   Process name                              GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|    0   N/A  N/A      2945      G   /usr/lib/xorg/Xorg                              4MiB |\n|    0   N/A  N/A      5184      C   python                                        390MiB |\n|    0   N/A  N/A      7422      C   ...f/miniconda3/envs/recsys/bin/python        390MiB |\n|    1   N/A  N/A      2945      G   /usr/lib/xorg/Xorg                              4MiB |\n|    2   N/A  N/A      2945      G   /usr/lib/xorg/Xorg                             64MiB |\n|    2   N/A  N/A      4661      G   /usr/bin/gnome-shell                           13MiB |\n|    2   N/A  N/A   3892482      C   /mnt/sda/zhangq/kgfm/venv/bin/python        43756MiB |\n|    3   N/A  N/A      2945      G   /usr/lib/xorg/Xorg                              4MiB |\n|    3   N/A  N/A   3893149      C   /mnt/sda/zhangq/kgfm/venv/bin/python        43754MiB |\n+-----------------------------------------------------------------------------------------+",
+    "operating_system": "Linux-5.15.0-25-generic-x86_64-with-glibc2.35",
+    "python_executable": "/mnt/sda/hf/miniconda3/envs/trellis/bin/python",
+    "python_version": "3.10.20 (main, Jun 11 2026, 15:17:37) [GCC 14.3.0]",
+    "torch_cuda_version": "11.8",
+    "torch_version": "2.4.0"
+  },
+  "failures": [],
+  "feature_shape": [
+    6950,
+    1024
+  ],
+  "gpu_topology": {
+    "device_count": 4,
+    "device_names": [
+      "NVIDIA RTX A6000",
+      "NVIDIA RTX A6000",
+      "NVIDIA RTX A6000",
+      "NVIDIA RTX A6000"
+    ],
+    "nvidia_smi_topology": "\u001b[4mGPU0\tGPU1\tGPU2\tGPU3\tCPU Affinity\tNUMA Affinity\tGPU NUMA ID\u001b[0m\nGPU0\t X \tSYS\tSYS\tSYS\t0-31,64-95\t0\t\tN/A\nGPU1\tSYS\t X \tSYS\tSYS\t0-31,64-95\t0\t\tN/A\nGPU2\tSYS\tSYS\t X \tSYS\t32-63,96-127\t1\t\tN/A\nGPU3\tSYS\tSYS\tSYS\t X \t32-63,96-127\t1\t\tN/A\n\nLegend:\n\n  X    = Self\n  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)\n  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node\n  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)\n  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)\n  PIX  = Connection traversing at most a single PCIe bridge\n  NV#  = Connection traversing a bonded set of # NVLinks",
+    "peer_access": [
+      [
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        true,
+        true,
+        true
+      ]
+    ]
+  },
+  "manifest_complete_count": 1357,
+  "manifest_excluded_count": 8,
+  "ply_shape": [
+    6950,
+    3
+  ],
+  "residuals": {
+    "bbox_max_infinity": 0.0,
+    "bbox_min_infinity": 0.0,
+    "first_moment": 0.0,
+    "first_sum": 0.0,
+    "independent_camera_exact_overlap_count": 0.0,
+    "metric_length": 0.0,
+    "ray_jvp_absolute": 0.00012948169442629064,
+    "ray_jvp_relative": 4.41544978112617e-06,
+    "ray_metric_unit": 2.384185791015625e-07,
+    "second_first_moment": 0.0,
+    "second_second_moment": 0.0,
+    "second_sum": 0.0
+  },
+  "schema": {
+    "bounding_box_keys": [
+      "height",
+      "length",
+      "max",
+      "min",
+      "width"
+    ],
+    "dataset_physical_root": "/mnt/sda/hf/.cache/huggingface/hub/datasets--DamianBoborzi--MeshFleet_TRELLIS/snapshots/c9028d206944a33af776f1b6967a6d82af385e97/train",
+    "discovered_physical_roots": [
+      "/mnt/sda/hf/.cache/huggingface/hub/datasets--DamianBoborzi--MeshFleet_TRELLIS/snapshots/c9028d206944a33af776f1b6967a6d82af385e97/test",
+      "/mnt/sda/hf/.cache/huggingface/hub/datasets--DamianBoborzi--MeshFleet_TRELLIS/snapshots/c9028d206944a33af776f1b6967a6d82af385e97/train"
+    ],
+    "feature_fields": [
+      {
+        "dtype": "uint8",
+        "name": "indices",
+        "shape": [
+          6950,
+          3
+        ]
+      },
+      {
+        "dtype": "float16",
+        "name": "patchtokens",
+        "shape": [
+          6950,
+          1024
+        ]
+      }
+    ],
+    "logical_dataset_root": "/mnt/sda/hf/.cache/huggingface/hub/datasets--DamianBoborzi--MeshFleet_TRELLIS/snapshots/c9028d206944a33af776f1b6967a6d82af385e97",
+    "ply_header": [
+      "ply",
+      "format binary_little_endian 1.0",
+      "element vertex 6950",
+      "property float x",
+      "property float y",
+      "property float z",
+      "end_header"
+    ],
+    "representative_uid": "001f842de61f316d9cf53446ee30bb120ba9d830de2a9f29e6b1e88352f41c53",
+    "schema_hashes": [
+      [
+        "/mnt/sda/hf/.cache/huggingface/hub/datasets--DamianBoborzi--MeshFleet_TRELLIS/snapshots/c9028d206944a33af776f1b6967a6d82af385e97/train/renders/001f842de61f316d9cf53446ee30bb120ba9d830de2a9f29e6b1e88352f41c53/transforms.json",
+        "d07f12fd067ff8215a74e72eb5b007f3d70550525f049204b0d96b51cd7c485f"
+      ],
+      [
+        "/mnt/sda/hf/.cache/huggingface/hub/datasets--DamianBoborzi--MeshFleet_TRELLIS/snapshots/c9028d206944a33af776f1b6967a6d82af385e97/train/mesh_normalized/001f842de61f316d9cf53446ee30bb120ba9d830de2a9f29e6b1e88352f41c53/bounding_box.json",
+        "2c652a0ffc4d568e2c8c026701a502e490d0d13a83b9b09bcfb6201f23f4c680"
+      ]
+    ],
+    "ss_fields": [
+      {
+        "dtype": "float32",
+        "name": "mean",
+        "shape": [
+          8,
+          16,
+          16,
+          16
+        ]
+      }
+    ],
+    "transform_keys": [
+      "aabb",
+      "frames",
+      "offset",
+      "scale"
+    ]
+  },
+  "ss_shape": [
+    4096,
+    16
+  ],
+  "status": "complete",
+  "trellis_checkpoint_count": 35,
+  "vggt_checkpoint": "/mnt/sda/hf/.cache/huggingface/hub/models--facebook--VGGT-1B/snapshots/860abec7937da0a4c03c41d3c269c366e82abdf9/model.safetensors"
+}

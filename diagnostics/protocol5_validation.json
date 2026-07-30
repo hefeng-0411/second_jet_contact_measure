@@ -1,0 +1,10 @@
+{
+  "CPU_relay": false,
+  "high_level_training_framework": false,
+  "passed_test_count": 114,
+  "pytest_summary": "114 passed in 20.81s",
+  "python_object_collectives": false,
+  "scope": "full regression",
+  "status": "passed",
+  "test_file_count": 28
+}

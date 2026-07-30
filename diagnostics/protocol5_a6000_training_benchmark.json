@@ -1,0 +1,117 @@
+{
+  "measurement_kind": "physical A6000",
+  "measurements": [
+    {
+      "device_name": "NVIDIA RTX A6000",
+      "elapsed_seconds": 8.338455738004996,
+      "peak_training_cuda_bytes_rank0": 17977344,
+      "resource_plan": {
+        "allow_tf32": false,
+        "enabled": false,
+        "evaluation_view_microbatch": 8,
+        "extraction_spatial_tile": 64,
+        "minimum_free_bytes": 49920737280,
+        "minimum_total_bytes": 51033931776,
+        "numerical_policy": "FP32 masters/solver/metrics preserved; only independent batch, view-microbatch, and extraction-tile dimensions are scaled",
+        "reserve_bytes": 4294967296,
+        "target_fraction": 0.9,
+        "training_batch_size": 1,
+        "usable_bytes": 40633696256,
+        "visible_devices": "0,1",
+        "world_size": 2
+      },
+      "timings": {
+        "P1_load_time": 1.4800558210117742,
+        "P2_initialization_time": 0.08779744499770459,
+        "P3_forward_solve_time": 0.3852388380037155,
+        "P3_implicit_backward_time": 1.9950434060010593,
+        "P4_communication_time": 0.1043600879929727,
+        "checkpoint_time": 0.3760152689937968,
+        "gradient_synchronization_and_optimizer_time": 0.22675516900199,
+        "gradient_synchronization_time": 0.18662558100186288,
+        "implicit_steps_per_second": 0.4201182454386254,
+        "loss_assembly_time": 0.0006181229982757941,
+        "optimizer_time": 0.03997698100283742,
+        "peak_host_memory_bytes": 1242386432.0,
+        "samples_per_second": 0.21473124477643307,
+        "training_total_time": 4.65698413400969
+      },
+      "world_size": 2
+    },
+    {
+      "device_name": "NVIDIA RTX A6000",
+      "elapsed_seconds": 8.268129995994968,
+      "peak_training_cuda_bytes_rank0": 18087424,
+      "resource_plan": {
+        "allow_tf32": false,
+        "enabled": false,
+        "evaluation_view_microbatch": 8,
+        "extraction_spatial_tile": 64,
+        "minimum_free_bytes": 4767154176,
+        "minimum_total_bytes": 51031048192,
+        "numerical_policy": "FP32 masters/solver/metrics preserved; only independent batch, view-microbatch, and extraction-tile dimensions are scaled",
+        "reserve_bytes": 4294967296,
+        "target_fraction": 0.9,
+        "training_batch_size": 1,
+        "usable_bytes": 0,
+        "visible_devices": "0,1,2",
+        "world_size": 3
+      },
+      "timings": {
+        "P1_load_time": 1.3598836820019642,
+        "P2_initialization_time": 0.06018536699411925,
+        "P3_forward_solve_time": 0.31891203300619964,
+        "P3_implicit_backward_time": 1.9868590900005074,
+        "P4_communication_time": 0.17706526099937037,
+        "checkpoint_time": 0.42621119901014026,
+        "gradient_synchronization_and_optimizer_time": 0.0692031710059382,
+        "gradient_synchronization_time": 0.04416717500134837,
+        "implicit_steps_per_second": 0.43369438970855356,
+        "loss_assembly_time": 0.0005437539948616177,
+        "optimizer_time": 0.0249018070026068,
+        "peak_host_memory_bytes": 1282367488.0,
+        "samples_per_second": 0.22728001154582625,
+        "training_total_time": 4.399858980992576
+      },
+      "world_size": 3
+    },
+    {
+      "device_name": "NVIDIA RTX A6000",
+      "elapsed_seconds": 8.48353002499789,
+      "peak_training_cuda_bytes_rank0": 17852416,
+      "resource_plan": {
+        "allow_tf32": false,
+        "enabled": false,
+        "evaluation_view_microbatch": 8,
+        "extraction_spatial_tile": 64,
+        "minimum_free_bytes": 4767154176,
+        "minimum_total_bytes": 51031048192,
+        "numerical_policy": "FP32 masters/solver/metrics preserved; only independent batch, view-microbatch, and extraction-tile dimensions are scaled",
+        "reserve_bytes": 4294967296,
+        "target_fraction": 0.9,
+        "training_batch_size": 1,
+        "usable_bytes": 0,
+        "visible_devices": "0,1,2,3",
+        "world_size": 4
+      },
+      "timings": {
+        "P1_load_time": 1.3792988209897885,
+        "P2_initialization_time": 0.05988403600349557,
+        "P3_forward_solve_time": 0.3180027560010785,
+        "P3_implicit_backward_time": 1.9927515679883072,
+        "P4_communication_time": 0.25372916999913286,
+        "checkpoint_time": 0.5446541279961821,
+        "gradient_synchronization_and_optimizer_time": 0.06268968200311065,
+        "gradient_synchronization_time": 0.03768932000093628,
+        "implicit_steps_per_second": 0.4327591166306061,
+        "loss_assembly_time": 0.0005459009989863262,
+        "optimizer_time": 0.024851329988450743,
+        "peak_host_memory_bytes": 1325654016.0,
+        "samples_per_second": 0.2167976693469049,
+        "training_total_time": 4.6125957119948
+      },
+      "world_size": 4
+    }
+  ],
+  "status": "passed"
+}

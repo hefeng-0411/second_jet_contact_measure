@@ -1,0 +1,12 @@
+{
+  "allow_tf32": false,
+  "collective_minimum_free_bytes": 49920737280,
+  "executed_evaluation_view_microbatch": 2,
+  "executed_training_batch_size": 8,
+  "numerical_policy": "FP32 masters/solver/metrics preserved; only independent batch, view-microbatch, and extraction-tile dimensions are scaled",
+  "planned_extraction_spatial_tile": 4096,
+  "planned_training_batch_size": 151,
+  "planned_view_microbatch": 150,
+  "selected_devices": "0,1",
+  "status": "passed"
+}

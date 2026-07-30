@@ -1,0 +1,64 @@
+{
+  "UID": "511be29a14d442a2b8c768949deae5065a38547be19ebe18140d15cea28528b4",
+  "UIDs": [
+    "511be29a14d442a2b8c768949deae5065a38547be19ebe18140d15cea28528b4",
+    "cb339b0ca33bc8d476288d55c5e311fa3f9be863c033569128cb840bba3bbaa9",
+    "e914746e29673c0289324c8d5dbe62f93c50ee2efaa2dbffbe8f5ccec4a2609a",
+    "3e0ece096dcfeee803e17c41c584d050d69bce22af68ba60765f1b9a91520199",
+    "e3cb1d8a91c10b260a268e8047f9dd8f17398c2ca639f9ead32606c19d5399aa",
+    "073689030a05d452a73ee21b0cfc3c015ad1598d240422c5b8bcf9c34ccf2da2",
+    "1d636b18378008ed7e200dd06141715eb898a4f265e140752a0521817e0bbc4b",
+    "2473a76237d1a9722ff1756811d02588be763331376ab01a2d5b8587d28d56fd"
+  ],
+  "batch_size": 8,
+  "checkpoint": "/mnt/sda/hf/MVG/Base/MeshFleet/protocol5_runs/autotune_release/checkpoints/step_000000000001",
+  "device_name": "NVIDIA RTX A6000",
+  "objective": {
+    "chain": 1.1347343816513953e-21,
+    "path": 2.1107185602886602e-05,
+    "residual": 7.448644949009767e-17,
+    "skew": 7.52316384526264e-37,
+    "terminal": 2.1107185602886602e-05,
+    "total": 2.3217904526973143e-05
+  },
+  "optimizer": {
+    "clipping_factor": 1.0,
+    "gradient_norm": 0.0695396214723587,
+    "step": 1
+  },
+  "peak_cuda_bytes": 23913472,
+  "resource_plan": {
+    "allow_tf32": false,
+    "enabled": true,
+    "evaluation_view_microbatch": 150,
+    "extraction_spatial_tile": 4096,
+    "minimum_free_bytes": 49920737280,
+    "minimum_total_bytes": 51033931776,
+    "numerical_policy": "FP32 masters/solver/metrics preserved; only independent batch, view-microbatch, and extraction-tile dimensions are scaled",
+    "reserve_bytes": 4294967296,
+    "target_fraction": 0.9,
+    "training_batch_size": 8,
+    "usable_bytes": 40633696256,
+    "visible_devices": "0,1",
+    "world_size": 2
+  },
+  "status": "passed",
+  "timings": {
+    "P1_load_time": 3.723228864997509,
+    "P2_initialization_time": 0.05300417900434695,
+    "P3_forward_solve_time": 0.3094536930002505,
+    "P3_implicit_backward_time": 2.6173205060040345,
+    "P4_communication_time": 0.10587189299985766,
+    "checkpoint_time": 1.0557372649927856,
+    "gradient_synchronization_and_optimizer_time": 0.061590925994096324,
+    "gradient_synchronization_time": 0.03709136199904606,
+    "implicit_steps_per_second": 0.341673095362194,
+    "loss_assembly_time": 0.0005399359943112358,
+    "optimizer_time": 0.024325734993908554,
+    "peak_host_memory_bytes": 1201041408.0,
+    "samples_per_second": 1.0090809488990957,
+    "training_total_time": 7.928006180998636
+  },
+  "valid_sample_count": 8,
+  "world_size": 2
+}

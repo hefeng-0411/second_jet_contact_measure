@@ -1,0 +1,60 @@
+{
+  "measurement_kind": "physical A6000",
+  "measurements": [
+    {
+      "active_support_count": 64,
+      "mesh_faces": 42,
+      "mesh_vertices": 37,
+      "timings": {
+        "Gaussian_extraction_time": 0.0453391629998805,
+        "TRELLIS_projection_time": 0.005003372993087396,
+        "VGGT_projection_time": 0.0006217479967745021,
+        "active_support_compaction_time": 0.012076642000465654,
+        "mesh_extraction_time": 0.02877498399175238,
+        "moment_accumulation_time": 0.0015638820041203871,
+        "output_write_time": 0.28630903699377086,
+        "peak_extraction_memory_bytes": 51603456,
+        "spatial_marginal_time": 0.07625249400734901,
+        "total_time": 1.575190121991909
+      },
+      "world_size": 2
+    },
+    {
+      "active_support_count": 96,
+      "mesh_faces": 45,
+      "mesh_vertices": 51,
+      "timings": {
+        "Gaussian_extraction_time": 0.08502042900363449,
+        "TRELLIS_projection_time": 0.006755889990017749,
+        "VGGT_projection_time": 0.0008521140116499737,
+        "active_support_compaction_time": 0.016745315995649435,
+        "mesh_extraction_time": 0.05105822300538421,
+        "moment_accumulation_time": 0.002038627993897535,
+        "output_write_time": 0.3723706240125466,
+        "peak_extraction_memory_bytes": 51715072,
+        "spatial_marginal_time": 0.08242397000140045,
+        "total_time": 1.7478986639907816
+      },
+      "world_size": 3
+    },
+    {
+      "active_support_count": 64,
+      "mesh_faces": 42,
+      "mesh_vertices": 37,
+      "timings": {
+        "Gaussian_extraction_time": 0.06227722000039648,
+        "TRELLIS_projection_time": 0.006697921999148093,
+        "VGGT_projection_time": 0.0008438020013272762,
+        "active_support_compaction_time": 0.0164207079942571,
+        "mesh_extraction_time": 0.03385310000157915,
+        "moment_accumulation_time": 0.00207029000739567,
+        "output_write_time": 0.3671824729972286,
+        "peak_extraction_memory_bytes": 51491840,
+        "spatial_marginal_time": 0.07312616700073704,
+        "total_time": 1.7020988790027332
+      },
+      "world_size": 4
+    }
+  ],
+  "status": "passed"
+}

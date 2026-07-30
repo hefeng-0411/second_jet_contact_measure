@@ -1,0 +1,31 @@
+{
+  "algorithm": "intersecting saved slices only",
+  "complete_state_all_gather": false,
+  "lattice_shape": [
+    12,
+    8,
+    6
+  ],
+  "status": "passed",
+  "tolerance": 1e-07,
+  "transitions": [
+    {
+      "relative_residual": 0.0,
+      "source_spatial_owners": 2,
+      "target_exact": true,
+      "target_spatial_owners": 3
+    },
+    {
+      "relative_residual": 0.0,
+      "source_spatial_owners": 3,
+      "target_exact": true,
+      "target_spatial_owners": 4
+    },
+    {
+      "relative_residual": 0.0,
+      "source_spatial_owners": 4,
+      "target_exact": true,
+      "target_spatial_owners": 2
+    }
+  ]
+}

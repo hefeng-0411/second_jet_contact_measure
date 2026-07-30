@@ -1,0 +1,23 @@
+{
+  "effective_configuration": {
+    "batch_size": 151,
+    "extraction_spatial_tile": 4096,
+    "view_microbatch": 150
+  },
+  "resource_plan": {
+    "allow_tf32": false,
+    "enabled": true,
+    "evaluation_view_microbatch": 150,
+    "extraction_spatial_tile": 4096,
+    "minimum_free_bytes": 49920737280,
+    "minimum_total_bytes": 51033931776,
+    "numerical_policy": "FP32 masters/solver/metrics preserved; only independent batch, view-microbatch, and extraction-tile dimensions are scaled",
+    "reserve_bytes": 4294967296,
+    "target_fraction": 0.9,
+    "training_batch_size": 151,
+    "usable_bytes": 40633696256,
+    "visible_devices": "0,1",
+    "world_size": 2
+  },
+  "status": "passed"
+}

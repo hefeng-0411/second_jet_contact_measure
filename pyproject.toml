@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "second-jet-contact-measure"
-version = "0.4.0"
-description = "Distributed second-jet contact-measure lifting and implicit metriplectic evolution"
+version = "0.5.0"
+description = "End-to-end distributed second-jet contact-measure training, evaluation, and extraction"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24", "Pillow>=9", "torch>=2.4"]
 
