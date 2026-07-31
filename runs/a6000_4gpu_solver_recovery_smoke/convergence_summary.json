@@ -1,0 +1,84 @@
+{
+  "best_checkpoints": {},
+  "capacity": {
+    "contact_chunk": 256,
+    "gradient_accumulation": 1,
+    "object_batch": 1,
+    "prefetch_depth": 1,
+    "solver_workspace_mib": 128,
+    "view_microbatch": 1
+  },
+  "committed_steps": 2,
+  "committed_steps_per_hour": 1115.431310150523,
+  "dataset_cursor": 2,
+  "epoch_equivalent": 0,
+  "latest_checkpoint": "/mnt/sda/hf/MVG/Base/MeshFleet/second_jet_contact_measure/runs/a6000_4gpu_solver_recovery_smoke/checkpoints/step_000000000002",
+  "mean_step_seconds": 3.227451092003321,
+  "median_step_seconds": 3.227451092003321,
+  "memory_final": {
+    "allocated_peak": 17876992,
+    "capacity": {
+      "contact_chunk": 256,
+      "gradient_accumulation": 1,
+      "object_batch": 1,
+      "prefetch_depth": 1,
+      "solver_workspace_mib": 128,
+      "view_microbatch": 1
+    },
+    "reserved_peak": 23068672,
+    "step": 2,
+    "utilization": 0.0003502961927069689
+  },
+  "memory_first": {
+    "allocated_peak": 17852416,
+    "capacity": {
+      "contact_chunk": 256,
+      "gradient_accumulation": 1,
+      "object_batch": 1,
+      "prefetch_depth": 1,
+      "solver_workspace_mib": 128,
+      "view_microbatch": 1
+    },
+    "reserved_peak": 23068672,
+    "step": 1,
+    "utilization": 0.00034981463075113394
+  },
+  "mode": "smoke_test",
+  "production_label": "NON_PRODUCTION",
+  "solver_control": {
+    "current_time_step": 0.05,
+    "last_accepted_time_step": 0.05,
+    "last_timestep_decision": "converged_low_cost",
+    "maximum_time_step": 0.05,
+    "minimum_time_step": 0.003125,
+    "total_solver_rejections": 0
+  },
+  "solver_recoveries": [],
+  "state": "RUN_COMPLETE",
+  "training_strategy": {
+    "early_stopping": {
+      "best_key": null,
+      "min_relative_improvement": 0.0001,
+      "min_steps": 10000,
+      "non_improving_validations": 0,
+      "observed_generations": [],
+      "patience": 10,
+      "validations": 0
+    },
+    "ema": "commit-aware power-law ramp",
+    "global_optimum_claimed": false,
+    "parameter_groups": {
+      "decay": 0.95,
+      "maximum": 4.0,
+      "minimum": 0.25,
+      "norm_ema": {
+        "appearance": 0.005631573532383253,
+        "curvature": 0.004330359553079579,
+        "normal": 0.001451812785286467,
+        "spatial": 0.019327322488656897
+      },
+      "updates": 2
+    },
+    "scheduler": "precision warmup + cosine warm restarts + Lipschitz ceiling"
+  }
+}

@@ -13,6 +13,7 @@ from ..solver.implicit_adjoint import implicit_adjoint
 from ..solver.newton import NewtonOptions
 from ..solver.structured_state import StructuredState, inner
 from .forward_pipeline import ForwardResult
+from .solver_consensus import require_global_solver_success
 
 
 @dataclass(frozen=True)
@@ -38,20 +39,27 @@ def implicit_backward(
     incoming = first_variation(energy, forward.terminal_state, energy_context)
     residuals: list[float] = []
     for index in reversed(range(len(time_steps))):
-        result = implicit_adjoint(
-            forward.states[index + 1],
-            forward.states[index],
-            incoming,
-            time_steps[index],
-            energy,
-            operator,
-            energy_context,
-            options,
-        )
-        if not result.converged:
-            raise RuntimeError(
-                f"implicit adjoint failed residual={result.residual_norm}"
+        result = None
+        solve_error: BaseException | None = None
+        try:
+            result = implicit_adjoint(
+                forward.states[index + 1],
+                forward.states[index],
+                incoming,
+                time_steps[index],
+                energy,
+                operator,
+                energy_context,
+                options,
             )
+        except (torch.OutOfMemoryError, RuntimeError, FloatingPointError) as error:
+            solve_error = error
+        result = require_global_solver_success(
+            result,
+            solve_error,
+            phase="adjoint",
+            device=incoming.device,
+        )
         incoming = result.state_minus_adjoint
         residuals.append(result.residual_norm)
     parameters = tuple(initialization_parameters)

@@ -22,6 +22,9 @@ class LongHorizonConfig:
     lattice_shape: tuple[int, int, int] = (8, 8, 8)
     implicit_steps: int = 1
     time_step: float = 0.02
+    minimum_time_step: float = 1.0e-4
+    maximum_time_step: float = 0.02
+    solver_retry_limit: int = 8
     learning_rate: float = 1.0e-3
     minimum_learning_rate: float = 1.0e-5
     weight_decay: float = 1.0e-2
@@ -101,6 +104,9 @@ class LongHorizonConfig:
         positive = (
             self.implicit_steps,
             self.time_step,
+            self.minimum_time_step,
+            self.maximum_time_step,
+            self.solver_retry_limit,
             self.learning_rate,
             self.minimum_learning_rate,
             self.checkpoint_interval,
@@ -124,6 +130,8 @@ class LongHorizonConfig:
         )
         if min(positive) <= 0:
             raise ValueError("long-horizon positive capacities must be positive")
+        if not self.minimum_time_step <= self.time_step <= self.maximum_time_step:
+            raise ValueError("initial timestep must lie inside its adaptive bounds")
         for lower, upper, name in (
             (self.object_batch_min, self.object_batch_max, "object batch"),
             (self.view_microbatch_min, self.view_microbatch_max, "view microbatch"),
@@ -153,6 +161,8 @@ class LongHorizonConfig:
             epochs=total,
             implicit_steps=self.implicit_steps,
             time_step=self.time_step,
+            minimum_time_step=self.minimum_time_step,
+            maximum_time_step=self.maximum_time_step,
             learning_rate=self.learning_rate,
             weight_decay=self.weight_decay,
             gradient_clip=self.gradient_clip,

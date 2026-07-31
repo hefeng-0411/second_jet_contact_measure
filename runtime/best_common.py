@@ -64,13 +64,17 @@ def materialize_ema_terminal(payload: dict, *, device: torch.device | str):
         gmres_restart=12,
         gmres_max_iterations=40,
     )
+    solver_control = payload.get("solver_control", {})
+    accepted_time_step = float(
+        solver_control.get("last_accepted_time_step", config["time_step"])
+    )
     forward = execute_forward_pipeline(
         lambda: initialization,
         lambda observations: observations.state,
         energy=energy,
         operator=operator,
         energy_context=context,
-        time_steps=[float(config["time_step"])] * int(config["implicit_steps"]),
+        time_steps=[accepted_time_step] * int(config["implicit_steps"]),
         options=options,
     )
     return initialization, forward

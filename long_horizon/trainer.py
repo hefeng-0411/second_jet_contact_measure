@@ -20,6 +20,7 @@ from ..config.paths import PathConfig
 from ..data.artifact_schema import discover_artifact_schema
 from ..data.uid_manifest import build_uid_manifest
 from ..ema.state import EMAState
+from ..errors import HardwareTopologyError, ImplicitSolverError
 from ..orchestration.lifecycle import atomic_write_json
 from ..runtime.evaluate_best import evaluate_long_checkpoint
 from ..runtime.extract_best import extract_long_checkpoint
@@ -61,6 +62,13 @@ def _update_norm(before: dict[str, torch.Tensor], after: dict[str, torch.Tensor]
     return math.sqrt(float(total))
 
 
+def _hardware_matches_family(name: str, capability: tuple[int, int], family: str) -> bool:
+    normalized = name.upper()
+    if family == "a6000":
+        return "A6000" in normalized and capability == (8, 6)
+    return ("A100" in normalized or "A800" in normalized) and capability == (8, 0)
+
+
 class LongHorizonTrainer:
     def __init__(self, root: str | Path, config: LongHorizonConfig) -> None:
         self.root = Path(root).resolve()
@@ -80,6 +88,21 @@ class LongHorizonTrainer:
         )
         if len(self.hardware) != config.world_size:
             raise RuntimeError("visible CUDA device count does not match world_size")
+        incompatible = [
+            record.name
+            for record in self.hardware
+            if not _hardware_matches_family(
+                record.name,
+                record.compute_capability,
+                config.device_family,
+            )
+        ]
+        if incompatible:
+            expected = "A100/A800" if config.device_family == "a100" else "RTX A6000"
+            raise HardwareTopologyError(
+                f"profile {config.device_family} requires {expected}; observed {incompatible}. "
+                f"Use the train_long_{config.device_family}_*gpu.sh launcher."
+            )
         self.machine.transition(LongState.DISCOVER_HARDWARE)
         self.capacity = CapacityProfile(
             config.object_batch_min,
@@ -147,6 +170,7 @@ class LongHorizonTrainer:
         self.memory_history: list[dict] = []
         self.capacity_trials: list[dict] = []
         self.capacity_calibrated = False
+        self.solver_recovery_history: list[dict] = []
         self.machine.transition(LongState.RESTORE_OR_INITIALIZE)
 
     def _validate_request(self, request: ValidationRequest) -> dict:
@@ -186,6 +210,8 @@ class LongHorizonTrainer:
     def restore(self, checkpoint: str | Path) -> None:
         payload = load_long_checkpoint(checkpoint, device="cpu")
         self.engine.restore_training_state(payload["parameters"], payload["optimizer"])
+        if "solver_control" in payload:
+            self.engine.load_solver_control_state_dict(payload["solver_control"])
         parameters = self.engine.parameter_dict()
         self.ema = EMAState(
             parameters,
@@ -348,6 +374,7 @@ class LongHorizonTrainer:
             "scheduler": self.scheduler.state_dict(),
             "stream": self.stream.state_dict(),
             "capacity": self.capacity.to_dict(),
+            "solver_control": self.engine.solver_control_state_dict(),
             "capacity_calibration": {
                 "calibrated": self.capacity_calibrated,
                 "trials": self.capacity_trials,
@@ -459,6 +486,7 @@ class LongHorizonTrainer:
     def run(self) -> dict:
         self.machine.transition(LongState.TRAINING_ACTIVE)
         oom_retries = 0
+        solver_retries = 0
         while not self._should_stop():
             descriptor = self.stream.peek()
             before = _parameter_copy(self.engine.parameter_dict())
@@ -478,14 +506,22 @@ class LongHorizonTrainer:
                     advance_scheduler=False,
                 )
                 local_success = torch.ones((), dtype=torch.int32, device=self.engine.context.device)
+                recoverable_error = None
             except torch.OutOfMemoryError:
                 local_success = torch.zeros((), dtype=torch.int32, device=self.engine.context.device)
                 output = None
                 attempt_error = None
+                recoverable_error = None
+            except ImplicitSolverError as error:
+                local_success = torch.ones((), dtype=torch.int32, device=self.engine.context.device)
+                output = None
+                attempt_error = None
+                recoverable_error = error
             except (FloatingPointError, RuntimeError) as error:
                 local_success = torch.ones((), dtype=torch.int32, device=self.engine.context.device)
                 output = None
                 attempt_error = error
+                recoverable_error = None
             else:
                 attempt_error = None
             if dist.is_initialized():
@@ -496,9 +532,20 @@ class LongHorizonTrainer:
                     device=self.engine.context.device,
                 )
                 dist.all_reduce(numerical_failure, op=dist.ReduceOp.MAX)
+                recoverable_failure = torch.tensor(
+                    int(recoverable_error is not None),
+                    dtype=torch.int32,
+                    device=self.engine.context.device,
+                )
+                dist.all_reduce(recoverable_failure, op=dist.ReduceOp.MAX)
             else:
                 numerical_failure = torch.tensor(
                     int(attempt_error is not None),
+                    dtype=torch.int32,
+                    device=self.engine.context.device,
+                )
+                recoverable_failure = torch.tensor(
+                    int(recoverable_error is not None),
                     dtype=torch.int32,
                     device=self.engine.context.device,
                 )
@@ -508,6 +555,39 @@ class LongHorizonTrainer:
                 if attempt_error is not None:
                     raise attempt_error
                 raise RuntimeError("a rank rejected the implicit numerical step")
+            if bool(recoverable_failure.item()):
+                self.engine.restore_training_snapshot(attempt_snapshot)
+                solver_retries += 1
+                if solver_retries > self.config.solver_retry_limit:
+                    self.machine.transition(LongState.RUN_BLOCKED)
+                    raise RuntimeError(
+                        "implicit solver recovery exhausted the configured retry budget"
+                    )
+                try:
+                    decision = self.engine.reject_implicit_step()
+                except RuntimeError:
+                    self.machine.transition(LongState.RUN_BLOCKED)
+                    raise
+                decision.update(
+                    {
+                        "dataset_cursor": self.stream.cursor,
+                        "global_step": self.metadata.global_step,
+                        "retry": solver_retries,
+                        "phase": (
+                            recoverable_error.phase
+                            if recoverable_error is not None
+                            else "remote_rank"
+                        ),
+                        "residual": (
+                            recoverable_error.residual
+                            if recoverable_error is not None
+                            else None
+                        ),
+                    }
+                )
+                self.solver_recovery_history.append(decision)
+                torch.cuda.empty_cache()
+                continue
             if not bool(local_success.item()):
                 self.engine.restore_training_snapshot(attempt_snapshot)
                 oom_retries += 1
@@ -527,6 +607,11 @@ class LongHorizonTrainer:
                 continue
             assert output is not None
             oom_retries = 0
+            solver_retries_for_commit = solver_retries
+            timestep_decision = self.engine.accept_implicit_step(output.forward)
+            output.timings.update(timestep_decision)
+            output.timings["solver_retries"] = solver_retries_for_commit
+            solver_retries = 0
             parameters = self.engine.parameter_dict()
             after = _parameter_copy(parameters)
             current_gradients = _gradient_copy(parameters)
@@ -604,6 +689,10 @@ class LongHorizonTrainer:
                         "vram_utilization": peak / self.hardware[self.local_rank].total_bytes,
                         "step_seconds": elapsed,
                         "implicit_residual": float(max(output.forward.residual_squared_norms)),
+                        "accepted_time_step": timestep_decision["accepted_time_step"],
+                        "next_time_step": timestep_decision["next_time_step"],
+                        "timestep_reason": timestep_decision["timestep_reason"],
+                        "solver_retries": solver_retries_for_commit,
                         **convergence,
                     }
                 )
@@ -673,6 +762,8 @@ class LongHorizonTrainer:
             "memory_first": self.memory_history[0],
             "memory_final": self.memory_history[-1],
             "best_checkpoints": {} if self.promotions is None else self.promotions.records,
+            "solver_control": self.engine.solver_control_state_dict(),
+            "solver_recoveries": self.solver_recovery_history,
             "training_strategy": {
                 "ema": "commit-aware power-law ramp",
                 "scheduler": "precision warmup + cosine warm restarts + Lipschitz ceiling",

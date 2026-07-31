@@ -30,6 +30,7 @@ from ..orchestration.execution_context import ExecutionContext
 from ..orchestration.lifecycle import atomic_write_json
 from ..orchestration.protocol_registry import RuntimeCompatibility, verify_runtime_compatibility
 from ..orchestration.state_machine import RunState, RunStateMachine
+from ..optimization.adaptive_timestep import AdaptiveTimestepController
 from ..profiling.nvtx import profile_range
 from ..runtime.distributed_engine import DistributedEngine
 from ..runtime.train_or_infer import execute_step
@@ -293,6 +294,14 @@ class Protocol5Engine:
         self.partition: ParameterPartition | None = None
         self.optimizer: DirectAdamW | None = None
         self.scheduler: WarmupCosineScheduler | None = None
+        self.timestep_controller = AdaptiveTimestepController(
+            config.minimum_time_step,
+            config.maximum_time_step,
+        )
+        self.current_time_step = float(config.time_step)
+        self.last_accepted_time_step = float(config.time_step)
+        self.total_solver_rejections = 0
+        self.last_timestep_decision = "initial"
 
     @classmethod
     def create(
@@ -446,6 +455,8 @@ class Protocol5Engine:
             gmres_restart=12,
             gmres_max_iterations=40,
         )
+        accepted_time_step = self.current_time_step
+        time_steps = [accepted_time_step] * self.config.implicit_steps
         p3_start = time.perf_counter()
         forward = execute_forward_pipeline(
             lambda: initialization,
@@ -453,7 +464,7 @@ class Protocol5Engine:
             energy=energy,
             operator=operator,
             energy_context=energy_context,
-            time_steps=[self.config.time_step] * self.config.implicit_steps,
+            time_steps=time_steps,
             options=options,
         )
         timings["P3_forward_solve_time"] = time.perf_counter() - p3_start
@@ -500,7 +511,7 @@ class Protocol5Engine:
             energy=energy,
             operator=operator,
             energy_context=energy_context,
-            time_steps=[self.config.time_step] * self.config.implicit_steps,
+            time_steps=time_steps,
             initialization_parameters=initialization.parameter_tensors,
             options=options,
         )
@@ -513,6 +524,7 @@ class Protocol5Engine:
                 owned_gradient.copy_(gradient)
             parameter.grad = owned_gradient
         timings["P3_implicit_backward_time"] = time.perf_counter() - backward_start
+        timings["accepted_time_step"] = accepted_time_step
         _transition(
             self.machine,
             RunState.BACKWARD_COMPLETE,
@@ -707,6 +719,81 @@ class Protocol5Engine:
         names = ("ux", "bx", "un", "bn", "ub", "bb", "ua", "ba")
         return dict(zip(names, self.parameter_tensors))
 
+    def reject_implicit_step(self) -> dict[str, float | str | int]:
+        """Shrink only the integration workload after a rejected solve."""
+        previous = self.current_time_step
+        proposed = max(
+            self.timestep_controller.minimum,
+            previous * self.timestep_controller.shrink,
+        )
+        if proposed >= previous:
+            raise RuntimeError(
+                "implicit solve failed at the configured minimum timestep"
+            )
+        self.current_time_step = proposed
+        self.total_solver_rejections += 1
+        self.last_timestep_decision = "convergence_guard"
+        return {
+            "previous_time_step": previous,
+            "retry_time_step": proposed,
+            "total_solver_rejections": self.total_solver_rejections,
+        }
+
+    def accept_implicit_step(self, forward: ForwardResult) -> dict[str, float | str]:
+        """Advance adaptive timestep state only after global step success."""
+        solves = forward.solves
+        current = self.current_time_step
+        decision = self.timestep_controller.decide(
+            current,
+            energy_before=float(forward.path_energies[0].detach()),
+            energy_after=float(forward.path_energies[-1].detach()),
+            dissipation=sum(float(solve.dissipation) for solve in solves),
+            residual_norm=max(float(solve.residual_norm) for solve in solves),
+            newton_iterations=max(int(solve.iterations) for solve in solves),
+            converged=all(solve.converged for solve in solves),
+        )
+        self.last_accepted_time_step = current
+        self.current_time_step = decision.proposed
+        self.last_timestep_decision = decision.reason
+        return {
+            "accepted_time_step": current,
+            "next_time_step": decision.proposed,
+            "timestep_reason": decision.reason,
+            "energy_law_residual": decision.energy_law_residual,
+        }
+
+    def solver_control_state_dict(self) -> dict:
+        return {
+            "current_time_step": self.current_time_step,
+            "last_accepted_time_step": self.last_accepted_time_step,
+            "total_solver_rejections": self.total_solver_rejections,
+            "last_timestep_decision": self.last_timestep_decision,
+            "minimum_time_step": self.timestep_controller.minimum,
+            "maximum_time_step": self.timestep_controller.maximum,
+        }
+
+    def load_solver_control_state_dict(self, state: dict) -> None:
+        if (
+            float(state["minimum_time_step"]) != self.timestep_controller.minimum
+            or float(state["maximum_time_step"]) != self.timestep_controller.maximum
+        ):
+            raise ValueError("adaptive timestep bounds differ from the checkpoint")
+        current = float(state["current_time_step"])
+        accepted = float(state["last_accepted_time_step"])
+        if not (
+            self.timestep_controller.minimum
+            <= current
+            <= self.timestep_controller.maximum
+            and self.timestep_controller.minimum
+            <= accepted
+            <= self.timestep_controller.maximum
+        ):
+            raise ValueError("checkpoint adaptive timestep is outside configured bounds")
+        self.current_time_step = current
+        self.last_accepted_time_step = accepted
+        self.total_solver_rejections = int(state["total_solver_rejections"])
+        self.last_timestep_decision = str(state["last_timestep_decision"])
+
     def snapshot_training_state(self) -> dict:
         """Capture the exact mutable boundary used for coordinated OOM retry."""
         return {
@@ -721,6 +808,7 @@ class Protocol5Engine:
             "scheduler": (
                 None if self.scheduler is None else deepcopy(self.scheduler.state_dict())
             ),
+            "solver_control": deepcopy(self.solver_control_state_dict()),
             "machine_state": self.machine.state,
             "machine_history": list(self.machine.history),
         }
@@ -729,6 +817,7 @@ class Protocol5Engine:
         """Undo every mutable action performed by a failed training attempt."""
         self.machine.state = snapshot["machine_state"]
         self.machine.history = list(snapshot["machine_history"])
+        self.load_solver_control_state_dict(snapshot["solver_control"])
         if not snapshot["initialized"]:
             self.parameter_tensors = None
             self.partition = None

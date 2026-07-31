@@ -51,3 +51,14 @@ class CudaBuildError(SJCMError):
 
 class HardwareTopologyError(SJCMError):
     """Visible accelerator topology does not meet the active profile."""
+
+
+class ImplicitSolverError(SJCMError):
+    """A synchronized implicit forward or adjoint solve requires a retry."""
+
+    def __init__(self, phase: str, residual: float) -> None:
+        self.phase = str(phase)
+        self.residual = float(residual)
+        super().__init__(
+            f"Protocol 3 implicit {self.phase} solve failed residual={self.residual}"
+        )

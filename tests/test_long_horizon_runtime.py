@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import asdict
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import torch
@@ -16,6 +17,7 @@ from second_jet_contact_measure.capacity.saturation_search import CapacityProfil
 from second_jet_contact_measure.ema.lie_group import ema_se3, ema_so3, se3_exp, so3_exp
 from second_jet_contact_measure.ema.state import EMAState
 from second_jet_contact_measure.evaluation.volumetric import volumetric_render
+from second_jet_contact_measure.errors import ImplicitSolverError
 from second_jet_contact_measure.long_horizon.checkpoint import (
     load_long_checkpoint,
     write_long_checkpoint,
@@ -25,6 +27,9 @@ from second_jet_contact_measure.long_horizon.convergence import ConvergenceTrack
 from second_jet_contact_measure.long_horizon.early_stopping import MultiMetricEarlyStopping
 from second_jet_contact_measure.long_horizon.global_stream import GlobalUIDStream
 from second_jet_contact_measure.long_horizon.run_state import RunMetadata
+from second_jet_contact_measure.long_horizon.trainer import _hardware_matches_family
+from second_jet_contact_measure.optimization.adaptive_timestep import AdaptiveTimestepController
+from second_jet_contact_measure.runtime.protocol5_engine import Protocol5Engine
 from second_jet_contact_measure.scheduling.scheduler import LongHorizonScheduler
 from second_jet_contact_measure.training.adamw import AdamWConfig, DirectAdamW
 from second_jet_contact_measure.training.parameter_partition import (
@@ -32,6 +37,7 @@ from second_jet_contact_measure.training.parameter_partition import (
     OwnershipClass,
     ParameterPartition,
 )
+from second_jet_contact_measure.training.solver_consensus import require_global_solver_success
 
 
 def _optimizer(parameter: torch.Tensor) -> DirectAdamW:
@@ -53,6 +59,62 @@ def test_modes_separate_smoke_from_production_horizons():
     LongHorizonConfig(mode="unbounded_horizon", max_steps=-1, **production).validate()
     with pytest.raises(ValueError):
         LongHorizonConfig(mode="finite_horizon", max_steps=999, **production).validate()
+    with pytest.raises(ValueError):
+        LongHorizonConfig(
+            mode="finite_horizon",
+            max_steps=1000,
+            minimum_time_step=0.03,
+            **production,
+        ).validate()
+
+
+def test_gpu_profile_names_prevent_a6000_launcher_on_a100():
+    assert _hardware_matches_family("NVIDIA RTX A6000", (8, 6), "a6000")
+    assert _hardware_matches_family("NVIDIA A100-SXM4-80GB", (8, 0), "a100")
+    assert _hardware_matches_family("NVIDIA A800 80GB PCIe", (8, 0), "a100")
+    assert not _hardware_matches_family("NVIDIA A100-SXM4-80GB", (8, 0), "a6000")
+
+
+def test_solver_outcome_classification_and_adaptive_state_roundtrip():
+    result = SimpleNamespace(converged=True, residual_norm=5.0e-8)
+    assert require_global_solver_success(
+        result, None, phase="forward", device="cpu"
+    ) is result
+    with pytest.raises(ImplicitSolverError, match="residual=1.5e-06"):
+        require_global_solver_success(
+            SimpleNamespace(converged=False, residual_norm=1.5e-6),
+            None,
+            phase="forward",
+            device="cpu",
+        )
+
+    engine = object.__new__(Protocol5Engine)
+    engine.timestep_controller = AdaptiveTimestepController(0.001, 0.02)
+    engine.current_time_step = 0.02
+    engine.last_accepted_time_step = 0.02
+    engine.total_solver_rejections = 0
+    engine.last_timestep_decision = "initial"
+    retry = engine.reject_implicit_step()
+    assert retry["retry_time_step"] == 0.01
+    forward = SimpleNamespace(
+        path_energies=(torch.tensor(1.0), torch.tensor(0.99)),
+        solves=(
+            SimpleNamespace(
+                converged=True,
+                residual_norm=1.0e-8,
+                iterations=1,
+                dissipation=1.0,
+            ),
+        ),
+    )
+    decision = engine.accept_implicit_step(forward)
+    assert decision["accepted_time_step"] == 0.01
+    assert decision["next_time_step"] == 0.0125
+    saved = engine.solver_control_state_dict()
+    restored = object.__new__(Protocol5Engine)
+    restored.timestep_controller = AdaptiveTimestepController(0.001, 0.02)
+    restored.load_solver_control_state_dict(saved)
+    assert restored.solver_control_state_dict() == saved
 
 
 def test_global_stream_visits_every_uid_once_before_reshuffle_and_resumes():

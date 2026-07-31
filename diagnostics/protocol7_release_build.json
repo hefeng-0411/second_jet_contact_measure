@@ -6,7 +6,7 @@
   "sm_86": true,
   "status": "passed",
   "wheel": "/mnt/sda/hf/MVG/Base/MeshFleet/second_jet_contact_measure/dist/second_jet_contact_measure-0.6.0-cp310-cp310-linux_x86_64.whl",
-  "wheel_bytes": 472950,
-  "wheel_member_count": 306,
-  "wheel_sha256": "23aa6a7c870f6a3017b51b9a485987129bcc632129abdcd2968cf0bc0bd0ec5f"
+  "wheel_bytes": 476053,
+  "wheel_member_count": 307,
+  "wheel_sha256": "526760ff18980adda0f0cb5ad38dc3d2839a6e499df53bc0a58441110b9c5838"
 }

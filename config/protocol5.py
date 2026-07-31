@@ -18,6 +18,8 @@ class Protocol5Config:
     epochs: int = 1
     implicit_steps: int = 1
     time_step: float = 0.02
+    minimum_time_step: float = 1.0e-4
+    maximum_time_step: float = 0.02
     learning_rate: float = 1.0e-3
     weight_decay: float = 1.0e-2
     gradient_clip: float = 1.0
@@ -59,6 +61,8 @@ class Protocol5Config:
             self.epochs,
             self.implicit_steps,
             self.time_step,
+            self.minimum_time_step,
+            self.maximum_time_step,
             self.learning_rate,
             self.gradient_clip,
             self.checkpoint_interval,
@@ -76,6 +80,8 @@ class Protocol5Config:
             raise ValueError("Protocol 5 positive configuration values must be positive")
         if self.weight_decay < 0:
             raise ValueError("weight decay must be nonnegative")
+        if not self.minimum_time_step <= self.time_step <= self.maximum_time_step:
+            raise ValueError("initial timestep must lie inside its adaptive bounds")
         if not 0 < self.memory_target_fraction <= 1:
             raise ValueError("memory target fraction must lie in (0,1]")
         if self.memory_reserve_gib < 0:

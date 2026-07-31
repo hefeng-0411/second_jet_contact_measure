@@ -1,0 +1,133 @@
+{
+  "calibrated": true,
+  "current": {
+    "contact_chunk": 256,
+    "gradient_accumulation": 1,
+    "object_batch": 1,
+    "prefetch_depth": 1,
+    "solver_workspace_mib": 128,
+    "view_microbatch": 1
+  },
+  "empirical_trials": [
+    {
+      "peak_utilization": 0.00034983439753837303,
+      "profile": {
+        "contact_chunk": 256,
+        "gradient_accumulation": 1,
+        "object_batch": 1,
+        "prefetch_depth": 1,
+        "solver_workspace_mib": 128,
+        "view_microbatch": 1
+      },
+      "step_seconds": 5.1344140250002965,
+      "throughput": 12.464908300805817,
+      "valid_contacts": 64
+    },
+    {
+      "peak_utilization": 0.0003503159867055705,
+      "profile": {
+        "contact_chunk": 256,
+        "gradient_accumulation": 1,
+        "object_batch": 1,
+        "prefetch_depth": 1,
+        "solver_workspace_mib": 128,
+        "view_microbatch": 1
+      },
+      "step_seconds": 3.227451092003321,
+      "throughput": 19.82988995823152,
+      "valid_contacts": 64
+    }
+  ],
+  "hardware": [
+    {
+      "bus_id": "00000000:31:00.0",
+      "compute_capability": [
+        8,
+        6
+      ],
+      "free_bytes": 50737774592,
+      "logical_index": 0,
+      "name": "NVIDIA RTX A6000",
+      "reserve_bytes": 2551696588,
+      "total_bytes": 51033931776,
+      "usable_bytes": 48186078004,
+      "uuid": "GPU-bfc6569b-556d-660e-7a97-bb2ba538e671",
+      "visible_token": "0"
+    },
+    {
+      "bus_id": "00000000:4B:00.0",
+      "compute_capability": [
+        8,
+        6
+      ],
+      "free_bytes": 50744590336,
+      "logical_index": 1,
+      "name": "NVIDIA RTX A6000",
+      "reserve_bytes": 2551696588,
+      "total_bytes": 51033931776,
+      "usable_bytes": 48192893748,
+      "uuid": "GPU-35c8d76c-cbe1-0329-60f7-d4df3b09c1b5",
+      "visible_token": "1"
+    },
+    {
+      "bus_id": "00000000:B1:00.0",
+      "compute_capability": [
+        8,
+        6
+      ],
+      "free_bytes": 50445090816,
+      "logical_index": 2,
+      "name": "NVIDIA RTX A6000",
+      "reserve_bytes": 2551552409,
+      "total_bytes": 51031048192,
+      "usable_bytes": 47893538407,
+      "uuid": "GPU-2708be55-b3cd-23df-c6e8-bc1197353752",
+      "visible_token": "2"
+    },
+    {
+      "bus_id": "00000000:CA:00.0",
+      "compute_capability": [
+        8,
+        6
+      ],
+      "free_bytes": 50744590336,
+      "logical_index": 3,
+      "name": "NVIDIA RTX A6000",
+      "reserve_bytes": 2551696588,
+      "total_bytes": 51033931776,
+      "usable_bytes": 48192893748,
+      "uuid": "GPU-ff362b6a-789d-4121-d97f-3643ae6551f4",
+      "visible_token": "3"
+    }
+  ],
+  "memory": [
+    {
+      "allocated_peak": 17852416,
+      "capacity": {
+        "contact_chunk": 256,
+        "gradient_accumulation": 1,
+        "object_batch": 1,
+        "prefetch_depth": 1,
+        "solver_workspace_mib": 128,
+        "view_microbatch": 1
+      },
+      "reserved_peak": 23068672,
+      "step": 1,
+      "utilization": 0.00034981463075113394
+    },
+    {
+      "allocated_peak": 17876992,
+      "capacity": {
+        "contact_chunk": 256,
+        "gradient_accumulation": 1,
+        "object_batch": 1,
+        "prefetch_depth": 1,
+        "solver_workspace_mib": 128,
+        "view_microbatch": 1
+      },
+      "reserved_peak": 23068672,
+      "step": 2,
+      "utilization": 0.0003502961927069689
+    }
+  ]
+}

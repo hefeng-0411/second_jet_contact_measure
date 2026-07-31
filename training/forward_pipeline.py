@@ -13,6 +13,7 @@ from ..solver.implicit_step import implicit_step
 from ..solver.newton import NewtonOptions, NewtonResult
 from ..solver.residual import evaluate_residual
 from ..solver.structured_state import StructuredState, inner
+from .solver_consensus import require_global_solver_success
 
 
 @dataclass(frozen=True)
@@ -54,18 +55,25 @@ def execute_forward_pipeline(
     skews: list[torch.Tensor] = []
     current = initial
     for time_step in time_steps:
-        solve = implicit_step(
-            current,
-            time_step,
-            energy,
-            operator,
-            energy_context,
-            options,
-        )
-        if not solve.converged:
-            raise RuntimeError(
-                f"Protocol 3 implicit solve failed residual={solve.residual_norm}"
+        solve = None
+        solve_error: BaseException | None = None
+        try:
+            solve = implicit_step(
+                current,
+                time_step,
+                energy,
+                operator,
+                energy_context,
+                options,
             )
+        except (torch.OutOfMemoryError, RuntimeError, FloatingPointError) as error:
+            solve_error = error
+        solve = require_global_solver_success(
+            solve,
+            solve_error,
+            phase="forward",
+            device=current.device,
+        )
         evaluation = evaluate_residual(
             solve.state,
             current,

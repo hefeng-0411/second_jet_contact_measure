@@ -191,6 +191,13 @@ CUDA_VISIBLE_DEVICES=0,1,2,3 \
   ./second_jet_contact_measure/scripts/train_long_a100_4gpu.sh
 ```
 
+The hardware profile and launcher must match. In particular, do not use a
+`train_long_a6000_*gpu.sh` launcher on A100/A800 hardware. Startup validates
+the visible device names and compute capability before allocating the
+distributed engine. A100/A800 profiles start conservatively at timestep
+`0.01`, can grow to `0.02` after inexpensive energy-law-valid solves, and can
+shrink to `0.001` when Newton–GMRES rejects a step.
+
 The equivalent explicit command is:
 
 ```bash
@@ -279,6 +286,13 @@ optimizer moments, EMA, scheduler, and the unchanged dataset head, then retry
 the identical batch with a smaller workload. The fallback order is contact
 chunk, view microbatch, more accumulation, object microbatch, prefetch depth,
 then concurrent shared-GPU validation.
+
+Implicit forward and adjoint failures use a separate numerical recovery path.
+Every rank first reaches a solver-outcome consensus; the uncommitted attempt is
+rolled back, the timestep is halved within its configured bounds, and the same
+global UID batch is retried. Parameters, optimizer moments, EMA, scheduler, and
+the dataset cursor do not advance. Accepted and next timesteps plus retry counts
+are recorded in `trajectory.jsonl`, and adaptive solver state is checkpointed.
 
 ## 12. Run outputs
 
@@ -455,7 +469,9 @@ Important fields:
 | `world_size` | number of visible GPUs (2–4 in production) |
 | `spatial_size`, `view_size` | direct process mesh; product equals world size |
 | `lattice_shape` | established tensor-ring spatial capacity |
-| `implicit_steps`, `time_step` | metriplectic trajectory discretization |
+| `implicit_steps`, `time_step` | metriplectic trajectory count and initial timestep |
+| `minimum_time_step`, `maximum_time_step` | energy-law-aware adaptive solver bounds |
+| `solver_retry_limit` | synchronized retries before a genuine blocked run |
 | `learning_rate`, `minimum_learning_rate` | AdamW schedule endpoints |
 | `warmup_steps` | linear precision warmup |
 | `cosine_cycle_steps` | first warm-restart cycle length |
@@ -518,6 +534,15 @@ Inspect `capacity_history.json`. Confirm another process is not consuming the
 configured reserve. The automatic retry preserves the numerical trajectory; if
 all workload fallbacks are exhausted, increase the reserve or lower the profile
 ceilings and resume the last committed checkpoint.
+
+### `Protocol 3 implicit solve failed`
+
+Use the launcher matching the hardware family. The long-horizon runtime now
+retries synchronized near-threshold forward and adjoint failures with an
+adaptively smaller timestep. If all retries reach `minimum_time_step`, inspect
+the recorded residuals and energy-law diagnostics instead of loosening the
+acceptance tolerance. Relevant controls are `time_step`, `minimum_time_step`,
+`maximum_time_step`, and `solver_retry_limit`.
 
 ### NCCL hang
 
