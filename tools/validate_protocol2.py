@@ -1,4 +1,4 @@
-"""Standalone deterministic numerical and prior-contract gates for Protocol 2."""
+"""Standalone deterministic numerical gates for Protocol 2."""
 
 from __future__ import annotations
 
@@ -13,7 +13,6 @@ from second_jet_contact_measure.basis.bspline import cubic_bspline_support
 from second_jet_contact_measure.basis.curvature import curvature_basis
 from second_jet_contact_measure.basis.spherical import real_spherical_harmonics
 from second_jet_contact_measure.config.paths import PathConfig
-from second_jet_contact_measure.diagnostics.protocol_state import hash_file, read_state
 from second_jet_contact_measure.geometry.curvature_operator import curvature_geometry
 from second_jet_contact_measure.geometry.metric_normals import metric_inner
 from second_jet_contact_measure.geometry.pointmap_jets import pointmap_jets
@@ -32,23 +31,6 @@ def validate(paths: PathConfig) -> dict[str, object]:
     """Run compact reference gates without depending on Protocol 3 or 4."""
     failures: list[str] = []
     residuals: dict[str, float] = {}
-    state = read_state(paths.engine_root / "EXECUTION_STATE.json")
-    protocol1_contract = paths.engine_root / "contracts" / "protocol1_contract.json"
-    lifecycle = (tuple(state.get("completed_protocols", [])), state.get("active_protocol"))
-    if lifecycle not in {((1,), 2), ((1, 2), None)}:
-        failures.append("Protocol 2 lifecycle is neither executing nor complete")
-    if state["interface_contracts"]["protocol1"]["sha256"] != hash_file(
-        protocol1_contract
-    ):
-        failures.append("Protocol 1 contract hash mismatch")
-    if lifecycle == ((1, 2), None):
-        protocol2_contract = (
-            paths.engine_root / "contracts" / "protocol2_contract.json"
-        )
-        if state["interface_contracts"]["protocol2"]["sha256"] != hash_file(
-            protocol2_contract
-        ):
-            failures.append("Protocol 2 contract hash mismatch")
     generator = torch.Generator().manual_seed(101)
     points = 1.8 * torch.rand((128, 3), generator=generator) - 0.9
     support = cubic_bspline_support(

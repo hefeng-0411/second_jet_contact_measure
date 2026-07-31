@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 from pathlib import Path
 
 import torch
@@ -14,20 +13,7 @@ from second_jet_contact_measure.checkpoint.writer import CheckpointWriter
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def contract_hashes() -> dict[str, str]:
-    return {
-        str(number): hashlib.sha256(
-            (ROOT / "contracts" / f"protocol{number}_contract.json").read_bytes()
-        ).hexdigest()
-        for number in range(1, 6)
-    }
-
-
 def committed_checkpoint(root: Path) -> Path:
-    contracts = {
-        str(number): ROOT / "contracts" / f"protocol{number}_contract.json"
-        for number in range(1, 6)
-    }
     gx = torch.arange(1 * 4 * 4 * 4 * 2, dtype=torch.float32).reshape(1, 4, 4, 4, 2)
     return CheckpointWriter(root).write(
         step=1,
@@ -57,8 +43,4 @@ def committed_checkpoint(root: Path) -> Path:
         },
         data_cursor=DataCursor(0, 1, 0, "b" * 64, 7),
         rng_state=torch.random.get_rng_state(),
-        contracts=contracts,
-        contract_hashes=contract_hashes(),
-        dataset_schema_hash="a" * 64,
-        source_code_hash_policy={"mode": "test"},
     )

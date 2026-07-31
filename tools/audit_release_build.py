@@ -1,4 +1,4 @@
-"""Inspect the Protocol 5 wheel and embedded Ampere CUDA targets."""
+"""Inspect the core-focused long-horizon wheel and Ampere CUDA targets."""
 
 from __future__ import annotations
 
@@ -31,6 +31,19 @@ def main() -> None:
         "checkpoint/reader.py",
         "evaluation/evaluator.py",
         "extraction/exporter.py",
+        "long_horizon/trainer.py",
+        "long_horizon/checkpoint.py",
+        "capacity/oom_recovery.py",
+        "ema/state.py",
+        "scheduling/scheduler.py",
+        "validation_async/queue.py",
+        "runtime/train_long_horizon.py",
+        "runtime/evaluate_best.py",
+        "runtime/extract_best.py",
+        "configs/protocol7/a6000_2gpu_long.yaml",
+        "configs/protocol7/a100_4gpu_long.yaml",
+        "scripts/train_long_a6000_2gpu.sh",
+        "scripts/resume_long_horizon.sh",
     )
     missing = [
         fragment
@@ -53,7 +66,7 @@ def main() -> None:
         "wheel_sha256": hashlib.sha256(wheel.read_bytes()).hexdigest(),
         "wheel_bytes": wheel.stat().st_size,
         "wheel_member_count": len(members),
-        "required_protocol5_members_present": True,
+        "required_core_and_long_horizon_members_present": True,
         "extension": str(extension),
         "extension_sha256": hashlib.sha256(extension.read_bytes()).hexdigest(),
         "sm_80": sm80,

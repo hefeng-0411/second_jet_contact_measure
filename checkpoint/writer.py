@@ -64,10 +64,8 @@ class CheckpointWriter:
         object_states: dict[str, dict],
         data_cursor: DataCursor,
         rng_state: torch.Tensor,
-        contracts: dict[str, Path],
-        contract_hashes: dict[str, str],
-        dataset_schema_hash: str,
-        source_code_hash_policy: dict,
+        ema_state: dict | None = None,
+        capacity_profile: dict | None = None,
     ) -> Path:
         if step < 0 or generation < 0:
             raise ValueError("checkpoint counters must be nonnegative")
@@ -90,6 +88,8 @@ class CheckpointWriter:
                 "global/parameters.pt": global_parameters,
                 "global/optimizer.pt": optimizer_state,
                 "global/scheduler.pt": scheduler_state,
+                "global/ema.pt": ema_state or {},
+                "global/capacity.pt": capacity_profile or {},
                 "global/global_state.json": global_state,
                 "rng/global.pt": rng_state,
                 "rng/data_cursor.json": data_cursor.to_dict(),
@@ -101,15 +101,6 @@ class CheckpointWriter:
                 else:
                     _save_torch_fsynced(path, value)
                 local_files[relative] = file_sha256(path)
-            for number, source in sorted(contracts.items()):
-                relative = f"contracts/protocol{number}_contract.json"
-                destination = temporary / relative
-                destination.parent.mkdir(parents=True, exist_ok=True)
-                with source.open("rb") as reader, destination.open("wb") as writer:
-                    writer.write(reader.read())
-                    writer.flush()
-                    os.fsync(writer.fileno())
-                local_files[relative] = file_sha256(destination)
             for uid, payload in sorted(object_states.items()):
                 state_manifest = dict(payload.get("manifest", {}))
                 state_manifest["uid"] = uid
@@ -146,7 +137,6 @@ class CheckpointWriter:
                         padding,
                         rank,
                         g_x,
-                        contract_hashes["5"],
                         tensor_sha256(tensor),
                     )
                 )
@@ -165,7 +155,6 @@ class CheckpointWriter:
                 temporary,
                 process_grid[0],
                 lattice_shape,
-                contract_hashes["5"],
             )
             gx_records = [
                 record for record in tensor_records if record.tensor_name == "gx"
@@ -183,15 +172,13 @@ class CheckpointWriter:
             file_records["hashes.json"] = file_sha256(hashes_path)
             manifest = {
                 "checkpoint_version": CHECKPOINT_VERSION,
+                "checkpoint_schema_version": CHECKPOINT_VERSION,
                 "status": "COMMITTED",
                 "step": step,
                 "generation": generation,
                 "world_size": world_size,
                 "process_grid": list(process_grid),
                 "lattice_shape": list(lattice_shape),
-                "contract_hashes": dict(sorted(contract_hashes.items())),
-                "dataset_schema_hash": dataset_schema_hash,
-                "source_code_hash_policy": source_code_hash_policy,
                 "files": dict(sorted(file_records.items())),
                 "tensor_records": [record.to_dict() for record in tensor_records],
             }
@@ -217,7 +204,6 @@ class CheckpointWriter:
         root: Path,
         spatial_count: int,
         lattice_shape: tuple[int, int, int],
-        contract_hash: str,
     ) -> list[TensorRecord]:
         from ..distributed.spatial_partition import SpatialPartition, choose_spatial_grid
 
@@ -243,7 +229,6 @@ class CheckpointWriter:
                         [0 for _ in tensor.shape],
                         coordinate,
                         coordinate,
-                        contract_hash,
                         tensor_sha256(tensor),
                     )
                 )

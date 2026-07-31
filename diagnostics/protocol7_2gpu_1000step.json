@@ -1,0 +1,21 @@
+{
+  "allocated_growth_after_warmup_bytes_max_rank": 19968,
+  "committed_steps": 1000,
+  "committed_steps_per_second": 886.5100341655802,
+  "device": "NVIDIA RTX A6000",
+  "distributed_metric_relative_error": 0.0,
+  "elapsed_seconds_max_rank": 1.1280188170021574,
+  "ema_replica_relative_error": 0.0,
+  "metrics": {
+    "global_pixel_weighted_psnr": 8.45098040014257,
+    "lpips_count": 2,
+    "mean_lpips": 0.19500000029802322,
+    "mean_per_view_psnr": 8.701813447471219,
+    "mean_ssim": 0.8050000071525574,
+    "valid_image_count": 2,
+    "valid_pixel_count": 21
+  },
+  "peak_cuda_bytes_max_rank": 229888,
+  "status": "passed",
+  "world_size": 2
+}

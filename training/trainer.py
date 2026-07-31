@@ -35,7 +35,7 @@ def optimizer_step(
     view_group: object | None,
     threshold: float,
     device: torch.device | str,
-    learning_rate: float,
+    learning_rate: float | dict[str, float],
 ) -> StepResult:
     synchronization_start = time.perf_counter()
     synchronize_gradients(partition, view_group=view_group)

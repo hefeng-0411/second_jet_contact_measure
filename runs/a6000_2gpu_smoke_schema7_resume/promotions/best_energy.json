@@ -1,0 +1,46 @@
+{
+  "asset_valid": true,
+  "camera_manifold_consistency": 1.0428881171375748e-07,
+  "checkpoint": "/mnt/sda/hf/MVG/Base/MeshFleet/second_jet_contact_measure/runs/a6000_2gpu_smoke_schema7_resume/checkpoints/step_000000000002",
+  "complete_coverage": true,
+  "completion_status": "COMMITTED",
+  "ema_updates": 2,
+  "epipolar_consistency": 7.395763024767177e-09,
+  "evaluation_configuration": [
+    "eval_70",
+    "eval_90"
+  ],
+  "finite_tensors": true,
+  "gaussian_covariance_valid": true,
+  "generation": 1,
+  "geometric_residual": 2.3064414378382025e-08,
+  "global_step": 2,
+  "lpips": 0.6937127113342285,
+  "mesh_valid": true,
+  "promotion": "best_energy",
+  "psnr": 12.024066835759847,
+  "ray_point_consistency": 2.3064414378382025e-08,
+  "ssim": 0.01330861821770668,
+  "valid_image_count": 2,
+  "validation_energy": 0.0013050440466031432,
+  "views": [
+    {
+      "lpips": 0.6925973892211914,
+      "manifold": "eval_70",
+      "psnr": 12.102881511093432,
+      "ssim": 0.011869750916957855,
+      "uid": "ec0b15c6ea797d9fd30f3d2bb54b317d7cdf0a8d40073f57a3114913bda608a4",
+      "valid": true,
+      "view": 70
+    },
+    {
+      "lpips": 0.6948280334472656,
+      "manifold": "eval_90",
+      "psnr": 11.946657012389867,
+      "ssim": 0.014747485518455505,
+      "uid": "ec0b15c6ea797d9fd30f3d2bb54b317d7cdf0a8d40073f57a3114913bda608a4",
+      "valid": true,
+      "view": 90
+    }
+  ]
+}

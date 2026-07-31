@@ -11,19 +11,18 @@ def advance(machine, state):
         checkpoint_generation=0,
         consensus=True,
         tensors_finite=True,
-        contract_hashes=machine.contract_hashes,
     )
 
 
 def test_legal_and_illegal_transitions():
-    machine = RunStateMachine({"1": "hash"})
-    advance(machine, RunState.VERIFY_PRIOR_STATE)
+    machine = RunStateMachine()
+    advance(machine, RunState.VERIFY_RUNTIME)
     with pytest.raises(ValueError):
         advance(machine, RunState.P1_MANIFOLD_READY)
 
 
 def test_failure_transition_and_history():
-    machine = RunStateMachine({"1": "hash"})
+    machine = RunStateMachine()
     record = machine.block(
         "finite failure",
         optimizer_step=0,

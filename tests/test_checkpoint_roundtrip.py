@@ -3,19 +3,12 @@ import json
 import torch
 
 from second_jet_contact_measure.checkpoint.reader import CheckpointReader
-from second_jet_contact_measure.tests.protocol5_helpers import (
-    committed_checkpoint,
-    contract_hashes,
-)
+from second_jet_contact_measure.tests.protocol5_helpers import committed_checkpoint
 
 
 def test_atomic_checkpoint_roundtrip(tmp_path):
     path = committed_checkpoint(tmp_path)
-    reader = CheckpointReader(
-        path,
-        expected_contract_hashes=contract_hashes(),
-        expected_dataset_schema_hash="a" * 64,
-    )
+    reader = CheckpointReader(path)
     restored = reader.spatial_tensor("gx", ((0, 4), (0, 4), (0, 4)))
     expected = torch.arange(128, dtype=torch.float32).reshape(1, 4, 4, 4, 2)
     assert torch.equal(restored, expected)

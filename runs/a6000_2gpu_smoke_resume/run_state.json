@@ -1,0 +1,13 @@
+{
+  "best_apex_checkpoint": "",
+  "best_energy_checkpoint": "",
+  "capacity_profile": "/mnt/sda/hf/MVG/Base/MeshFleet/second_jet_contact_measure/runs/a6000_2gpu_smoke_resume/capacity_history.json",
+  "dataset_cursor": 2,
+  "ema_updates": 2,
+  "epoch_equivalent": 0,
+  "global_step": 2,
+  "latest_checkpoint": "/mnt/sda/hf/MVG/Base/MeshFleet/second_jet_contact_measure/runs/a6000_2gpu_smoke_resume/checkpoints/step_000000000002",
+  "run_id": "a6000_2gpu_smoke_resume",
+  "scheduler_step": 2,
+  "validation_generation": 0
+}

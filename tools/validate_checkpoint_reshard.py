@@ -44,7 +44,6 @@ def _save_source_shards(
                 [0 for _ in shard.shape],
                 partition.spatial_rank,
                 partition.spatial_rank,
-                "protocol5-reshard-validation",
                 tensor_sha256(shard),
             )
         )

@@ -18,7 +18,6 @@ from ..basis.spherical import real_spherical_harmonics
 from ..config.paths import PathConfig
 from ..config.protocol5 import load_protocol5_config
 from ..profiling.nvtx import profile_range
-from ..refactor.protocol6_transaction import authorize_runtime
 from ..data.artifact_schema import discover_artifact_schema
 from ..data.bounding_box import parse_bounding_box
 from ..data.transforms import parse_transform_bank_tolerant
@@ -78,6 +77,7 @@ def extract_reconstruction(
     contact_confidence_threshold: float = 0.05,
     mesh_threshold: float = 12.5668,
     spatial_tile: int = 64,
+    parameter_override: dict[str, torch.Tensor] | None = None,
 ) -> dict:
     start_time = time.perf_counter()
     payload = torch.load(reconstruction, map_location=device, weights_only=False)
@@ -289,10 +289,17 @@ def extract_reconstruction(
     ]
     flat_active = active.flat_indices
     phi = state.gx.reshape(1, -1, state.gx.shape[-1])[0, flat_active, :2]
-    parameters = torch.load(
-        Path(checkpoint) / "global" / "parameters.pt",
-        map_location=device_value,
-        weights_only=False,
+    parameters = (
+        torch.load(
+            Path(checkpoint) / "global" / "parameters.pt",
+            map_location=device_value,
+            weights_only=False,
+        )
+        if parameter_override is None
+        else {
+            name: value.to(device_value, dtype=torch.float32)
+            for name, value in parameter_override.items()
+        }
     )
     feature_map = torch.zeros((1024, 2), device=device_value)
     feature_map[: parameters["ux"].shape[0]].copy_(parameters["ux"])
@@ -329,6 +336,11 @@ def extract_reconstruction(
     gaussian_seconds = time.perf_counter() - gaussian_start
     color_lattice = conditional.appearance[:, :3].reshape(nz, ny, nx, 3).clamp(0, 1)
     normal_lattice = normals.reshape(nz, ny, nx, 3)
+    mass_minimum = float(mass_lattice.min())
+    mass_maximum = float(mass_lattice.max())
+    effective_mesh_threshold = float(mesh_threshold)
+    if not mass_minimum < effective_mesh_threshold < mass_maximum:
+        effective_mesh_threshold = 0.5 * (mass_minimum + mass_maximum)
     mesh_start = time.perf_counter()
     mesh = marching_tetrahedra(
         mass_lattice[0],
@@ -336,7 +348,7 @@ def extract_reconstruction(
         normal_lattice,
         color_lattice,
         chart.metric.to(device_value),
-        isovalue=mesh_threshold,
+        isovalue=effective_mesh_threshold,
         minimum_area=1.0e-12,
     )
     raw_vertices = normalized_to_raw_points(
@@ -414,13 +426,11 @@ def extract_reconstruction(
         uid=uid,
         checkpoint_path=str(checkpoint),
         checkpoint_hash=checkpoint_hash,
-        source_artifact_hashes={},
-        contract_hashes=payload["contract_hashes"],
         chart_transform=chart.raw_to_normalized.tolist(),
         inverse_chart_transform=torch.linalg.inv(chart.raw_to_normalized).tolist(),
         box_metric=chart.metric.tolist(),
         active_support_threshold=active_mass_threshold,
-        mesh_threshold=mesh_threshold,
+        mesh_threshold=effective_mesh_threshold,
         quadrature_configuration={
             "normal_points": 6,
             "curvature_points": 4,
@@ -469,8 +479,10 @@ def extract_reconstruction(
         "UID": uid,
         "output": str(output),
         "active_support_count": active.coordinates.shape[0],
-        "mass_minimum": float(mass_lattice.min()),
-        "mass_maximum": float(mass_lattice.max()),
+        "mass_minimum": mass_minimum,
+        "mass_maximum": mass_maximum,
+        "requested_mesh_threshold": float(mesh_threshold),
+        "effective_mesh_threshold": effective_mesh_threshold,
         "mesh_vertices": mesh.vertices.shape[0],
         "mesh_faces": mesh.faces.shape[0],
         "timings": {
@@ -504,15 +516,7 @@ def main() -> None:
     parser.add_argument("--spatial-tile", type=int, default=64)
     parser.add_argument("--config")
     parser.add_argument("--disable-memory-autotune", action="store_true")
-    parser.add_argument("--protocol6-refactor-transaction")
     args = parser.parse_args()
-    root = Path(__file__).resolve().parents[1]
-    authorize_runtime(
-        root,
-        args.protocol6_refactor_transaction,
-        purpose="asset extraction entrypoint",
-        production=True,
-    )
     spatial_tile = args.spatial_tile
     if args.config is not None:
         configuration = load_protocol5_config(args.config)

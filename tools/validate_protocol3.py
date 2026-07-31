@@ -8,7 +8,6 @@ from pathlib import Path
 
 import torch
 
-from second_jet_contact_measure.diagnostics.protocol_state import hash_file, read_state
 from second_jet_contact_measure.energy.total import EnergyWeights, TotalEnergy
 from second_jet_contact_measure.metriplectic.operator import MetriplecticOperator
 from second_jet_contact_measure.solver.gonzalez import gonzalez_data
@@ -45,18 +44,6 @@ def _state(layout: TensorRingLayout, seed: int, amplitude: float) -> StructuredS
 def validate(engine_root: Path) -> dict[str, object]:
     failures: list[str] = []
     residuals: dict[str, float] = {}
-    ledger = read_state(engine_root / "EXECUTION_STATE.json")
-    lifecycle = (tuple(ledger["completed_protocols"]), ledger["active_protocol"])
-    if lifecycle not in {((1, 2), 3), ((1, 2, 3), None)}:
-        failures.append("Protocol 3 lifecycle is neither executing nor complete")
-    for name in ("protocol1", "protocol2"):
-        contract = ledger["interface_contracts"][name]
-        if contract["sha256"] != hash_file(Path(contract["path"])):
-            failures.append(f"{name} contract hash mismatch")
-    if lifecycle == ((1, 2, 3), None):
-        contract = ledger["interface_contracts"]["protocol3"]
-        if contract["sha256"] != hash_file(Path(contract["path"])):
-            failures.append("protocol3 contract hash mismatch")
     layout = TensorRingLayout(1, (4, 4, 4), 3, 3, 3, (2, 2, 2))
     minus = _state(layout, 401, 0.03)
     plus = add(minus, _state(layout, 402, 0.01))

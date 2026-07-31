@@ -1,11 +1,6 @@
 {
   "contract": "protocol4_multi_gpu_sharding_halo_and_full_pipeline",
   "contract_version": 1,
-  "prior_contracts": {
-    "protocol1_sha256": "4c36c09c2bf9edcec76d2b47a3afad869b721cf951a69d14767d13c3a469d33d",
-    "protocol2_sha256": "7c3d30e1209bca07402e89ce36542793094fad7aaf1cf5f70f361e689ece4c2f",
-    "protocol3_sha256": "ca11098f897d2e5bfa760c2fe683972021bdeba7471d9ff2fd31b26ab7b8fb3a"
-  },
   "process_mesh": {
     "interface": "second_jet_contact_measure.distributed.process_mesh.ProcessMesh",
     "linear_rank": "g=g_x*G_v+g_v",

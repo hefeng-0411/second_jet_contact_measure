@@ -15,7 +15,6 @@ class BatchDescriptor:
     uids: tuple[str]
     conditioning_view_indices: torch.Tensor
     dataset_schema_hash: str
-    contract_hashes: dict[str, str]
     global_seed: int
 
     def validate(self) -> None:
@@ -47,7 +46,6 @@ def deterministic_batch_manifest(
     batch_size: int,
     global_seed: int,
     dataset_schema_hash: str,
-    contract_hashes: dict[str, str],
 ) -> tuple[BatchDescriptor]:
     if epochs <= 0 or batch_size <= 0:
         raise ValueError("epochs and batch_size must be positive")
@@ -71,7 +69,6 @@ def deterministic_batch_manifest(
                 selected,
                 views,
                 dataset_schema_hash,
-                dict(sorted(contract_hashes.items())),
                 global_seed,
             )
             descriptor.validate()

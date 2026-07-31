@@ -1,0 +1,74 @@
+{
+  "best_checkpoints": {},
+  "capacity": {
+    "contact_chunk": 256,
+    "gradient_accumulation": 1,
+    "object_batch": 1,
+    "prefetch_depth": 1,
+    "solver_workspace_mib": 128,
+    "view_microbatch": 2
+  },
+  "committed_steps": 2,
+  "committed_steps_per_hour": 1193.58235910179,
+  "dataset_cursor": 2,
+  "epoch_equivalent": 0,
+  "latest_checkpoint": "/mnt/sda/hf/MVG/Base/MeshFleet/second_jet_contact_measure/runs/a6000_2gpu_smoke_retry1/checkpoints/step_000000000002",
+  "mean_step_seconds": 3.0161303680033598,
+  "median_step_seconds": 3.0161303680033598,
+  "memory_final": {
+    "allocated_peak": 18427904,
+    "capacity": {
+      "contact_chunk": 256,
+      "gradient_accumulation": 1,
+      "object_batch": 1,
+      "prefetch_depth": 1,
+      "solver_workspace_mib": 128,
+      "view_microbatch": 2
+    },
+    "reserved_peak": 23068672,
+    "step": 2,
+    "utilization": 0.0003610912065502699
+  },
+  "memory_first": {
+    "allocated_peak": 17977344,
+    "capacity": {
+      "contact_chunk": 256,
+      "gradient_accumulation": 1,
+      "object_batch": 1,
+      "prefetch_depth": 1,
+      "solver_workspace_mib": 128,
+      "view_microbatch": 1
+    },
+    "reserved_peak": 23068672,
+    "step": 1,
+    "utilization": 0.00035226257069329513
+  },
+  "mode": "smoke_test",
+  "production_label": "NON_PRODUCTION",
+  "state": "RUN_COMPLETE",
+  "training_strategy": {
+    "early_stopping": {
+      "best_key": null,
+      "min_relative_improvement": 0.0001,
+      "min_steps": 10000,
+      "non_improving_validations": 0,
+      "patience": 10,
+      "validations": 0
+    },
+    "ema": "commit-aware power-law ramp",
+    "global_optimum_claimed": false,
+    "parameter_groups": {
+      "decay": 0.95,
+      "maximum": 4.0,
+      "minimum": 0.25,
+      "norm_ema": {
+        "appearance": 0.0039821276734198895,
+        "curvature": 0.0030620305511825587,
+        "normal": 0.0010265860000081672,
+        "spatial": 0.013666480556984866
+      },
+      "updates": 2
+    },
+    "scheduler": "precision warmup + cosine warm restarts + Lipschitz ceiling"
+  }
+}

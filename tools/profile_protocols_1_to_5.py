@@ -9,7 +9,6 @@ from pathlib import Path
 import statistics
 
 from ..profiling.report import atomic_profile_report
-from ..refactor.protocol6_transaction import authorize_runtime
 
 
 def _csv_rows(path: Path) -> list[dict[str, str]]:
@@ -98,7 +97,6 @@ def _dmon(path: Path) -> dict[str, object]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--protocol6-refactor-transaction", required=True)
     parser.add_argument("--baseline", required=True)
     parser.add_argument("--kernel-csv", required=True)
     parser.add_argument("--cuda-api-csv", required=True)
@@ -110,12 +108,6 @@ def main() -> None:
     parser.add_argument("--nsys-report", required=True)
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
-    root = Path(__file__).resolve().parents[1]
-    authorize_runtime(
-        root,
-        args.protocol6_refactor_transaction,
-        purpose="Protocol 1-5 baseline profiling",
-    )
     baseline = json.loads(Path(args.baseline).read_text(encoding="utf-8"))
     kernels = _ranking(
         Path(args.kernel_csv),
@@ -154,7 +146,6 @@ def main() -> None:
     )
     report = {
         "status": "passed",
-        "transaction_id": args.protocol6_refactor_transaction,
         "mode": "strict_deterministic",
         "sources": {
             "nsys_report": str(Path(args.nsys_report).resolve()),

@@ -1,0 +1,9 @@
+{
+  "ema_relative_error": 0.0,
+  "global_step": 2,
+  "optimizer_first_relative_error": 0.0,
+  "optimizer_second_relative_error": 0.0,
+  "parameter_relative_error": 0.0,
+  "scheduler_equal": true,
+  "stream_equal": true
+}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import dataclass
 import hashlib
 import json
@@ -27,7 +28,7 @@ from ..metriplectic.operator import MetriplecticOperator
 from ..orchestration.batch_state import BatchDescriptor
 from ..orchestration.execution_context import ExecutionContext
 from ..orchestration.lifecycle import atomic_write_json
-from ..orchestration.protocol_registry import PriorStateVerification, verify_prior_state
+from ..orchestration.protocol_registry import RuntimeCompatibility, verify_runtime_compatibility
 from ..orchestration.state_machine import RunState, RunStateMachine
 from ..profiling.nvtx import profile_range
 from ..runtime.distributed_engine import DistributedEngine
@@ -59,7 +60,6 @@ from .resource_planner import ResourcePlan, plan_resources
 class PhysicalInitialization:
     uid: str
     uids: tuple
-    source_hashes: dict[str, str]
     box_metric: torch.Tensor
     validity_mask: torch.Tensor
     dataset_schema_hash: str
@@ -76,7 +76,7 @@ class TrainOutput:
     objective: TrainingObjective
     backward: BackwardResult
     optimizer_result: StepResult
-    checkpoint: Path
+    checkpoint: Path | None
     timings: dict[str, float]
 
 
@@ -95,7 +95,6 @@ def _transition(
         checkpoint_generation=generation,
         consensus=True,
         tensors_finite=True,
-        contract_hashes=machine.contract_hashes,
     )
 
 
@@ -105,10 +104,6 @@ def _dataset_schema_hash(uid_list: tuple[str], physical_root: Path) -> str:
     for uid in uid_list:
         digest.update(uid.encode())
     return digest.hexdigest()
-
-
-def _file_hash(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 @profile_range("P5 checkpoint")
@@ -140,6 +135,7 @@ def initialize_physical_batch(
     lattice_shape: tuple[int, int, int],
     device: torch.device | str,
     global_seed: int,
+    parameter_tensors: tuple[torch.Tensor, ...] | None = None,
 ) -> PhysicalInitialization:
     paths = PathConfig.from_sources()
     schema = discover_artifact_schema(paths.dataset_root)
@@ -231,57 +227,46 @@ def initialize_physical_batch(
         ).contiguous(),
     )
     initialization_start = time.perf_counter()
-    base = make_initialization_parameters(
-        layout,
-        feature_dimension,
-        seed=global_seed,
-        device=device,
-        scale=0.02,
-    )
-    parameter_tensors = tuple(
-        value.detach().clone().contiguous().requires_grad_(True)
-        for value in (
-            base.ux,
-            base.bx,
-            base.un,
-            base.bn,
-            base.ub,
-            base.bb,
-            base.ua,
-            base.ba,
+    if parameter_tensors is None:
+        base = make_initialization_parameters(
+            layout,
+            feature_dimension,
+            seed=global_seed,
+            device=device,
+            scale=0.02,
         )
-    )
-    parameters = InitializationParameters(*parameter_tensors)
+        parameter_values = tuple(
+            value.detach().clone().contiguous().requires_grad_(True)
+            for value in (
+                base.ux,
+                base.bx,
+                base.un,
+                base.bn,
+                base.ub,
+                base.bb,
+                base.ua,
+                base.ba,
+            )
+        )
+    else:
+        if len(parameter_tensors) != 8:
+            raise ValueError("initialization requires eight persistent parameter tensors")
+        parameter_values = tuple(parameter_tensors)
+    parameters = InitializationParameters(*parameter_values)
     state = StructuredState.from_tensor_ring(
         initialize_tensor_ring(layout, *moments, parameters)
     )
     initialization_seconds = time.perf_counter() - initialization_start
-    source_paths = {
-        f"{uid}/{name}": path
-        for uid, entry in zip(selected_uids, selected_entries)
-        for name, path in {
-            "features": entry.features,
-            "bounding_box": entry.bounding_box,
-            "full_transforms": entry.transforms,
-            "conditioning_transforms": entry.conditioning_transforms,
-        }.items()
-    }
-    source_hashes = {
-        name: _file_hash(path)
-        for name, path in source_paths.items()
-        if path.is_file()
-    }
     uids = tuple(item.uid for item in manifest.entries)
     return PhysicalInitialization(
         selected_uids[0],
         selected_uids,
-        source_hashes,
         torch.stack([box.metric for box in boxes]).to(device).contiguous(),
         validity_mask,
         _dataset_schema_hash(uids, schema.dataset_physical_root),
         state,
         parameters,
-        parameter_tensors,
+        parameter_values,
         initialization_seconds,
     )
 
@@ -291,7 +276,7 @@ class Protocol5Engine:
         self,
         root: Path,
         config: Protocol5Config,
-        verification: PriorStateVerification,
+        verification: RuntimeCompatibility,
         distributed: DistributedEngine,
         context: ExecutionContext,
         machine: RunStateMachine,
@@ -304,24 +289,23 @@ class Protocol5Engine:
         self.context = context
         self.machine = machine
         self.resource_plan = resource_plan
+        self.parameter_tensors: tuple[torch.Tensor, ...] | None = None
+        self.partition: ParameterPartition | None = None
+        self.optimizer: DirectAdamW | None = None
+        self.scheduler: WarmupCosineScheduler | None = None
 
     @classmethod
     def create(
         cls,
         root: str | Path,
         config: Protocol5Config,
-        *,
-        protocol6_transaction_id: str | None = None,
     ) -> "Protocol5Engine":
         project = Path(root).resolve()
-        verification = verify_prior_state(project, protocol6_transaction_id)
-        contract_hashes = dict(verification.contract_hashes)
-        protocol5_path = project / "contracts" / "protocol5_contract.json"
-        contract_hashes["5"] = _file_hash(protocol5_path)
-        machine = RunStateMachine(contract_hashes)
+        verification = verify_runtime_compatibility(project)
+        machine = RunStateMachine()
         _transition(
             machine,
-            RunState.VERIFY_PRIOR_STATE,
+            RunState.VERIFY_RUNTIME,
             step=0,
             cursor=0,
             generation=0,
@@ -389,6 +373,11 @@ class Protocol5Engine:
         descriptor: BatchDescriptor,
         *,
         checkpoint_root: str | Path,
+        write_checkpoint: bool = True,
+        ema_state: dict | None = None,
+        capacity_profile: dict | None = None,
+        learning_rate: float | dict[str, float] | None = None,
+        advance_scheduler: bool = True,
     ) -> TrainOutput:
         descriptor.validate()
         device = self.context.device
@@ -408,7 +397,10 @@ class Protocol5Engine:
             lattice_shape=self.config.lattice_shape,
             device=device,
             global_seed=descriptor.global_seed,
+            parameter_tensors=self.parameter_tensors,
         )
+        if self.parameter_tensors is None:
+            self.parameter_tensors = initialization.parameter_tensors
         load_and_initialization_seconds = time.perf_counter() - start
         timings["P1_load_time"] = max(
             0.0,
@@ -529,37 +521,37 @@ class Protocol5Engine:
             generation=descriptor.global_step,
         )
         names = ("ux", "bx", "un", "bn", "ub", "bb", "ua", "ba")
-        partition = ParameterPartition.classify(
-            [
-                OwnedParameter(
-                    name,
-                    parameter,
-                    OwnershipClass.REPLICATED_GLOBAL,
-                )
-                for name, parameter in zip(names, initialization.parameter_tensors)
-            ]
-        )
-        optimizer = DirectAdamW(
-            partition,
-            AdamWConfig(
-                learning_rate=self.config.learning_rate,
-                weight_decay=self.config.weight_decay,
-            ),
-        )
-        scheduler = WarmupCosineScheduler(
-            self.config.learning_rate,
-            max(1, self.config.epochs),
-        )
+        if self.partition is None:
+            self.partition = ParameterPartition.classify(
+                [
+                    OwnedParameter(name, parameter, OwnershipClass.REPLICATED_GLOBAL)
+                    for name, parameter in zip(names, initialization.parameter_tensors)
+                ]
+            )
+            self.optimizer = DirectAdamW(
+                self.partition,
+                AdamWConfig(
+                    learning_rate=self.config.learning_rate,
+                    weight_decay=self.config.weight_decay,
+                ),
+            )
+            self.scheduler = WarmupCosineScheduler(
+                self.config.learning_rate,
+                max(2, self.config.epochs),
+            )
+        assert self.optimizer is not None
+        assert self.partition is not None
+        assert self.scheduler is not None
         optimizer_start = time.perf_counter()
         step_result = optimizer_step(
-            optimizer,
-            partition,
+            self.optimizer,
+            self.partition,
             world_rank=self.context.world_rank,
             g_v=self.context.g_v,
             view_group=self.context.view_group,
             threshold=self.config.gradient_clip,
             device=device,
-            learning_rate=scheduler.rate(),
+            learning_rate=self.scheduler.rate() if learning_rate is None else learning_rate,
         )
         synchronization_and_optimizer_seconds = time.perf_counter() - optimizer_start
         timings["gradient_synchronization_time"] = (
@@ -585,6 +577,8 @@ class Protocol5Engine:
         )
         if not step_result.committed:
             raise RuntimeError("global optimizer commit consensus failed")
+        if advance_scheduler:
+            self.scheduler.advance()
         _transition(
             self.machine,
             RunState.UPDATE_COMMITTED,
@@ -600,10 +594,6 @@ class Protocol5Engine:
         bounds = self.distributed.spatial.bounds_xyz
         (x0, x1), (y0, y1), (z0, z1) = bounds
         gx_shard = terminal.gx[:, z0:z1, y0:y1, x0:x1].contiguous()
-        contract_paths = {
-            str(number): self.root / "contracts" / f"protocol{number}_contract.json"
-            for number in range(1, 6)
-        }
         global_parameters = {
             name: parameter.detach().cpu()
             for name, parameter in zip(names, initialization.parameter_tensors)
@@ -617,11 +607,6 @@ class Protocol5Engine:
                     "box_metric": initialization.box_metric[
                         batch_index
                     ].detach().cpu().tolist(),
-                    "source_artifact_hashes": {
-                        key: value
-                        for key, value in initialization.source_hashes.items()
-                        if key.startswith(f"{uid}/")
-                    },
                     "valid": bool(initialization.validity_mask[batch_index]),
                 },
                 "spatial": gx_shard[batch_index : batch_index + 1],
@@ -632,46 +617,43 @@ class Protocol5Engine:
             }
             for batch_index, uid in enumerate(initialization.uids)
         }
-        writer = CheckpointWriter(checkpoint_root)
-        checkpoint = _write_checkpoint(
-            writer,
-            step=step_result.optimizer_step,
-            generation=descriptor.global_step,
-            rank=self.context.world_rank,
-            world_size=self.context.world_size,
-            g_x=self.context.g_x,
-            g_v=self.context.g_v,
-            process_grid=(self.context.G_x, self.context.G_v),
-            lattice_shape=self.config.lattice_shape,
-            spatial_bounds=bounds,
-            spatial_tensors={"gx": gx_shard},
-            global_parameters=global_parameters,
-            optimizer_state=optimizer.state_dict(),
-            scheduler_state=scheduler.state_dict(),
-            global_state={
-                "epoch": descriptor.epoch,
-                "global_step": step_result.optimizer_step,
-                "UIDs": list(descriptor.uids),
-                "conditioning_view_indices": descriptor.conditioning_view_indices.tolist(),
-                "global_seed": descriptor.global_seed,
-            },
-            object_states=object_state,
-            data_cursor=DataCursor(
-                descriptor.epoch,
-                step_result.optimizer_step,
-                descriptor.global_step,
-                hashlib.sha256("".join(descriptor.uids).encode()).hexdigest(),
-                descriptor.global_seed,
-            ),
-            rng_state=torch.random.get_rng_state(),
-            contracts=contract_paths,
-            contract_hashes=self.machine.contract_hashes,
-            dataset_schema_hash=initialization.dataset_schema_hash,
-            source_code_hash_policy={
-                "prior_source_files_verified": self.verification.source_files_verified,
-                "ledger_sha256": _file_hash(self.root / "EXECUTION_STATE.json"),
-            },
-        )
+        checkpoint = None
+        if write_checkpoint:
+            writer = CheckpointWriter(checkpoint_root)
+            checkpoint = _write_checkpoint(
+                writer,
+                step=step_result.optimizer_step,
+                generation=descriptor.global_step,
+                rank=self.context.world_rank,
+                world_size=self.context.world_size,
+                g_x=self.context.g_x,
+                g_v=self.context.g_v,
+                process_grid=(self.context.G_x, self.context.G_v),
+                lattice_shape=self.config.lattice_shape,
+                spatial_bounds=bounds,
+                spatial_tensors={"gx": gx_shard},
+                global_parameters=global_parameters,
+                optimizer_state=self.optimizer.state_dict(),
+                scheduler_state=self.scheduler.state_dict(),
+                global_state={
+                    "epoch": descriptor.epoch,
+                    "global_step": step_result.optimizer_step,
+                    "UIDs": list(descriptor.uids),
+                    "conditioning_view_indices": descriptor.conditioning_view_indices.tolist(),
+                    "global_seed": descriptor.global_seed,
+                },
+                object_states=object_state,
+                data_cursor=DataCursor(
+                    descriptor.epoch,
+                    step_result.optimizer_step,
+                    descriptor.global_step + 1,
+                    hashlib.sha256("".join(descriptor.uids).encode()).hexdigest(),
+                    descriptor.global_seed,
+                ),
+                rng_state=torch.random.get_rng_state(),
+                ema_state=ema_state,
+                capacity_profile=capacity_profile,
+            )
         timings["checkpoint_time"] = time.perf_counter() - checkpoint_start
         timings["training_total_time"] = time.perf_counter() - start
         timings["samples_per_second"] = (
@@ -687,14 +669,15 @@ class Protocol5Engine:
         timings["peak_host_memory_bytes"] = float(
             resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
         )
-        _transition(
-            self.machine,
-            RunState.CHECKPOINT_COMMITTED,
-            step=step_result.optimizer_step,
-            cursor=descriptor.global_step,
-            generation=descriptor.global_step,
-        )
-        if self.context.global_rank_zero:
+        if write_checkpoint:
+            _transition(
+                self.machine,
+                RunState.CHECKPOINT_COMMITTED,
+                step=step_result.optimizer_step,
+                cursor=descriptor.global_step,
+                generation=descriptor.global_step,
+            )
+        if write_checkpoint and self.context.global_rank_zero and checkpoint is not None:
             atomic_write_json(
                 checkpoint.parent / f"{checkpoint.name}_run_manifest.json",
                 self.machine.manifest_record(),
@@ -716,6 +699,94 @@ class Protocol5Engine:
             step=step,
             cursor=cursor,
             generation=generation,
+        )
+
+    def parameter_dict(self) -> dict[str, torch.Tensor]:
+        if self.parameter_tensors is None:
+            return {}
+        names = ("ux", "bx", "un", "bn", "ub", "bb", "ua", "ba")
+        return dict(zip(names, self.parameter_tensors))
+
+    def snapshot_training_state(self) -> dict:
+        """Capture the exact mutable boundary used for coordinated OOM retry."""
+        return {
+            "initialized": self.parameter_tensors is not None,
+            "parameters": {
+                name: value.detach().clone()
+                for name, value in self.parameter_dict().items()
+            },
+            "optimizer": (
+                None if self.optimizer is None else deepcopy(self.optimizer.state_dict())
+            ),
+            "scheduler": (
+                None if self.scheduler is None else deepcopy(self.scheduler.state_dict())
+            ),
+            "machine_state": self.machine.state,
+            "machine_history": list(self.machine.history),
+        }
+
+    def restore_training_snapshot(self, snapshot: dict) -> None:
+        """Undo every mutable action performed by a failed training attempt."""
+        self.machine.state = snapshot["machine_state"]
+        self.machine.history = list(snapshot["machine_history"])
+        if not snapshot["initialized"]:
+            self.parameter_tensors = None
+            self.partition = None
+            self.optimizer = None
+            self.scheduler = None
+            return
+        if self.parameter_tensors is None or self.optimizer is None or self.scheduler is None:
+            if snapshot["optimizer"] is None:
+                raise RuntimeError("initialized rollback snapshot lacks optimizer state")
+            self.restore_training_state(snapshot["parameters"], snapshot["optimizer"])
+        else:
+            with torch.no_grad():
+                for name, target in self.parameter_dict().items():
+                    source = snapshot["parameters"][name].to(target.device, target.dtype)
+                    if source.shape != target.shape:
+                        raise ValueError(f"OOM rollback shape mismatch for {name}")
+                    target.copy_(source)
+            self.optimizer.load_state_dict(snapshot["optimizer"])
+        if snapshot["scheduler"] is not None:
+            assert self.scheduler is not None
+            self.scheduler.load_state_dict(snapshot["scheduler"])
+
+    def restore_training_state(
+        self,
+        parameters: dict[str, torch.Tensor],
+        optimizer_state: dict,
+    ) -> None:
+        names = ("ux", "bx", "un", "bn", "ub", "bb", "ua", "ba")
+        if set(parameters) != set(names):
+            raise ValueError("checkpoint initialization-parameter ownership is incompatible")
+        tensors = tuple(
+            parameters[name]
+            .to(self.context.device, dtype=torch.float32)
+            .detach()
+            .contiguous()
+            .requires_grad_(True)
+            for name in names
+        )
+        if not all(bool(torch.isfinite(value).all()) for value in tensors):
+            raise FloatingPointError("checkpoint contains nonfinite trainable parameters")
+        self.parameter_tensors = tensors
+        self.partition = ParameterPartition.classify(
+            [
+                OwnedParameter(name, parameter, OwnershipClass.REPLICATED_GLOBAL)
+                for name, parameter in zip(names, tensors)
+            ]
+        )
+        self.optimizer = DirectAdamW(
+            self.partition,
+            AdamWConfig(
+                learning_rate=self.config.learning_rate,
+                weight_decay=self.config.weight_decay,
+            ),
+        )
+        self.optimizer.load_state_dict(optimizer_state)
+        self.scheduler = WarmupCosineScheduler(
+            self.config.learning_rate,
+            max(2, self.config.epochs),
         )
 
     def advance(

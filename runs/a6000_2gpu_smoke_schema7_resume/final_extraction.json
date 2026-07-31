@@ -1,0 +1,34 @@
+{
+  "asset_valid": true,
+  "checkpoint": "/mnt/sda/hf/MVG/Base/MeshFleet/second_jet_contact_measure/runs/a6000_2gpu_smoke_schema7_resume/checkpoints/step_000000000002",
+  "completion_status": "COMMITTED",
+  "ema_updates": 2,
+  "gaussian_covariance_valid": true,
+  "mesh_valid": true,
+  "uids": {
+    "ec0b15c6ea797d9fd30f3d2bb54b317d7cdf0a8d40073f57a3114913bda608a4": {
+      "UID": "ec0b15c6ea797d9fd30f3d2bb54b317d7cdf0a8d40073f57a3114913bda608a4",
+      "active_support_count": 64,
+      "effective_mesh_threshold": 12.567075729370117,
+      "mass_maximum": 12.56708812713623,
+      "mass_minimum": 12.567063331604004,
+      "mesh_faces": 82,
+      "mesh_vertices": 69,
+      "output": "/mnt/sda/hf/MVG/Base/MeshFleet/second_jet_contact_measure/runs/a6000_2gpu_smoke_schema7_resume/final_assets/ec0b15c6ea797d9fd30f3d2bb54b317d7cdf0a8d40073f57a3114913bda608a4",
+      "requested_mesh_threshold": 12.5668,
+      "status": "passed",
+      "timings": {
+        "Gaussian_extraction_time": 0.03998390400010976,
+        "TRELLIS_projection_time": 0.007426359999954002,
+        "VGGT_projection_time": 0.000538665997737553,
+        "active_support_compaction_time": 0.010867412998777581,
+        "mesh_extraction_time": 0.03145043699987582,
+        "moment_accumulation_time": 0.001149001000158023,
+        "output_write_time": 0.3519109959997877,
+        "peak_extraction_memory_bytes": 50975232,
+        "spatial_marginal_time": 0.07614676500088535,
+        "total_time": 0.5630671799990523
+      }
+    }
+  }
+}

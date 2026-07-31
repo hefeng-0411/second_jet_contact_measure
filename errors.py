@@ -51,7 +51,3 @@ class CudaBuildError(SJCMError):
 
 class HardwareTopologyError(SJCMError):
     """Visible accelerator topology does not meet the active profile."""
-
-
-class ProtocolStateError(SJCMError):
-    """Execution-ledger state or protocol authorization is invalid."""

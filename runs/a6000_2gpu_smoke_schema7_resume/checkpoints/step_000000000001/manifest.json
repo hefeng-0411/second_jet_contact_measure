@@ -1,0 +1,7 @@
+{
+  "checkpoint_schema_version": 7,
+  "global_step": 1,
+  "payload": "payload.pt",
+  "payload_sha256": "206579006c61e9f1a59682c63e394e5a7fb33cbab28d085b24319fa4397bd2df",
+  "status": "COMMITTED"
+}

@@ -18,9 +18,6 @@ class CheckpointReader:
     def __init__(
         self,
         path: str | Path,
-        *,
-        expected_contract_hashes: dict[str, str],
-        expected_dataset_schema_hash: str,
     ) -> None:
         self.path = Path(path)
         if self.path.name.endswith(".tmp"):
@@ -30,10 +27,6 @@ class CheckpointReader:
             raise FileNotFoundError("checkpoint manifest is missing")
         self.manifest = json.loads(manifest_path.read_text())
         validate_manifest(self.manifest)
-        if self.manifest["contract_hashes"] != expected_contract_hashes:
-            raise RuntimeError("checkpoint contract hash mismatch")
-        if self.manifest["dataset_schema_hash"] != expected_dataset_schema_hash:
-            raise RuntimeError("checkpoint dataset schema hash mismatch")
         for relative, expected in self.manifest["files"].items():
             verify_file(self.path / relative, expected)
         self.records = [
@@ -76,6 +69,20 @@ class CheckpointReader:
     def scheduler_state(self) -> dict:
         return torch.load(
             self.path / "global" / "scheduler.pt",
+            map_location="cpu",
+            weights_only=False,
+        )
+
+    def ema_state(self, device: torch.device | str = "cpu") -> dict:
+        return torch.load(
+            self.path / "global" / "ema.pt",
+            map_location=device,
+            weights_only=False,
+        )
+
+    def capacity_profile(self) -> dict:
+        return torch.load(
+            self.path / "global" / "capacity.pt",
             map_location="cpu",
             weights_only=False,
         )

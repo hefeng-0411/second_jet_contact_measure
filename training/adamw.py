@@ -57,15 +57,25 @@ class DirectAdamW:
             item.name: torch.zeros_like(item.master) for item in partition.all
         }
 
-    def propose(self, *, learning_rate: float | None = None) -> AdamWProposal:
+    def propose(
+        self,
+        *,
+        learning_rate: float | dict[str, float] | None = None,
+    ) -> AdamWProposal:
         step = self.step_number + 1
-        rate = self.config.learning_rate if learning_rate is None else learning_rate
-        if rate <= 0:
-            raise ValueError("learning rate must be positive")
         parameters: dict[str, torch.Tensor] = {}
         first: dict[str, torch.Tensor] = {}
         second: dict[str, torch.Tensor] = {}
         for item in self.partition.all:
+            rate = (
+                self.config.learning_rate
+                if learning_rate is None
+                else learning_rate[item.name]
+                if isinstance(learning_rate, dict)
+                else learning_rate
+            )
+            if rate <= 0:
+                raise ValueError("learning rate must be positive")
             gradient = (
                 torch.zeros_like(item.master)
                 if item.master.grad is None

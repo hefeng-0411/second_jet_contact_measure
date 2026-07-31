@@ -3,12 +3,10 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 
 from second_jet_contact_measure.checkpoint.reader import CheckpointReader
-from second_jet_contact_measure.orchestration.protocol_registry import PRIOR_CONTRACT_HASHES
 
 
 def main() -> None:
@@ -16,17 +14,7 @@ def main() -> None:
     parser.add_argument("checkpoint")
     args = parser.parse_args()
     checkpoint = Path(args.checkpoint)
-    root = Path(__file__).resolve().parents[1]
-    hashes = dict(PRIOR_CONTRACT_HASHES)
-    hashes["5"] = hashlib.sha256(
-        (root / "contracts" / "protocol5_contract.json").read_bytes()
-    ).hexdigest()
-    manifest = json.loads((checkpoint / "manifest.json").read_text())
-    reader = CheckpointReader(
-        checkpoint,
-        expected_contract_hashes=hashes,
-        expected_dataset_schema_hash=manifest["dataset_schema_hash"],
-    )
+    reader = CheckpointReader(checkpoint)
     output = {
         "status": "passed",
         "step": reader.manifest["step"],

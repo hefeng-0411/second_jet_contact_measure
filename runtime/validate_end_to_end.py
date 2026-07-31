@@ -32,7 +32,6 @@ def main() -> None:
     parser.add_argument("--uid")
     parser.add_argument("--run-root", required=True)
     parser.add_argument("--report", required=True)
-    parser.add_argument("--protocol6-refactor-transaction")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     config = replace(
@@ -40,11 +39,7 @@ def main() -> None:
         auto_tune_memory=False,
     )
     run_root = Path(args.run_root)
-    engine = Protocol5Engine.create(
-        root,
-        config,
-        protocol6_transaction_id=args.protocol6_refactor_transaction,
-    )
+    engine = Protocol5Engine.create(root, config)
     schema = discover_artifact_schema(PathConfig.from_sources().dataset_root)
     manifest = build_uid_manifest(schema)
     uid = args.uid or manifest.entries[0].uid
@@ -57,7 +52,6 @@ def main() -> None:
         (uid,),
         torch.arange(24, dtype=torch.int64)[None],
         schema_hash,
-        engine.machine.contract_hashes,
         505,
     )
     torch.cuda.reset_peak_memory_stats(engine.context.device)

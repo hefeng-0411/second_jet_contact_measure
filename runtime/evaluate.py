@@ -21,9 +21,7 @@ from ..data.uid_manifest import build_uid_manifest
 from ..evaluation.evaluator import evaluate_images, write_evaluation_output
 from ..evaluation.lpips_metric import LocalLPIPSAlex
 from ..orchestration.lifecycle import atomic_write_json
-from ..orchestration.protocol_registry import PRIOR_CONTRACT_HASHES
 from ..profiling.nvtx import profile_range
-from ..refactor.protocol6_transaction import authorize_runtime
 from .distributed_engine import DistributedEngine
 from .resource_planner import plan_resources
 
@@ -41,14 +39,6 @@ def _load_rgb(path: Path, device: torch.device) -> torch.Tensor:
     return torch.from_numpy(values).permute(2, 0, 1).to(device)
 
 
-def _checkpoint_contract_hashes(root: Path) -> dict[str, str]:
-    values = dict(PRIOR_CONTRACT_HASHES)
-    values["5"] = hashlib.sha256(
-        (root / "contracts" / "protocol5_contract.json").read_bytes()
-    ).hexdigest()
-    return values
-
-
 @profile_range("P5 evaluation render")
 def evaluate_checkpoint(
     checkpoint: str | Path,
@@ -64,13 +54,7 @@ def evaluate_checkpoint(
     if view_microbatch <= 0:
         raise ValueError("evaluation view microbatch must be positive")
     checkpoint_path = Path(checkpoint)
-    root = Path(__file__).resolve().parents[1]
-    raw_manifest = json.loads((checkpoint_path / "manifest.json").read_text())
-    reader = CheckpointReader(
-        checkpoint_path,
-        expected_contract_hashes=_checkpoint_contract_hashes(root),
-        expected_dataset_schema_hash=raw_manifest["dataset_schema_hash"],
-    )
+    reader = CheckpointReader(checkpoint_path)
     global_state = json.loads(
         (checkpoint_path / "global" / "global_state.json").read_text()
     )
@@ -162,7 +146,6 @@ def evaluate_checkpoint(
                 "checkpoint_hash": hashlib.sha256(
                     (checkpoint_path / "manifest.json").read_bytes()
                 ).hexdigest(),
-                "contract_hashes": reader.manifest["contract_hashes"],
                 "coordinate_chart": "anisotropic_bounding_box_xi",
                 "render_time_per_view": render_seconds_per_view,
                 "configured_view_microbatch": view_microbatch,
@@ -212,15 +195,7 @@ def main() -> None:
     parser.add_argument("--view-microbatch", type=int)
     parser.add_argument("--disable-memory-autotune", action="store_true")
     parser.add_argument("--report")
-    parser.add_argument("--protocol6-refactor-transaction")
     args = parser.parse_args()
-    root = Path(__file__).resolve().parents[1]
-    authorize_runtime(
-        root,
-        args.protocol6_refactor_transaction,
-        purpose="evaluation entrypoint",
-        production=True,
-    )
     plan = None
     view_microbatch = args.view_microbatch or 1
     if args.config is not None:

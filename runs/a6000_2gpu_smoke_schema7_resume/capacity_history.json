@@ -1,0 +1,103 @@
+{
+  "calibrated": true,
+  "current": {
+    "contact_chunk": 256,
+    "gradient_accumulation": 1,
+    "object_batch": 1,
+    "prefetch_depth": 1,
+    "solver_workspace_mib": 128,
+    "view_microbatch": 2
+  },
+  "empirical_trials": [
+    {
+      "peak_utilization": 0.00035226257069329513,
+      "profile": {
+        "contact_chunk": 256,
+        "gradient_accumulation": 1,
+        "object_batch": 1,
+        "prefetch_depth": 1,
+        "solver_workspace_mib": 128,
+        "view_microbatch": 1
+      },
+      "step_seconds": 4.713114083999244,
+      "throughput": 13.579132365430402,
+      "valid_contacts": 64
+    },
+    {
+      "peak_utilization": 0.0003527441326491301,
+      "profile": {
+        "contact_chunk": 256,
+        "gradient_accumulation": 1,
+        "object_batch": 1,
+        "prefetch_depth": 1,
+        "solver_workspace_mib": 128,
+        "view_microbatch": 2
+      },
+      "step_seconds": 3.0089388219967077,
+      "throughput": 21.269957212865535,
+      "valid_contacts": 64
+    }
+  ],
+  "hardware": [
+    {
+      "bus_id": "00000000:31:00.0",
+      "compute_capability": [
+        8,
+        6
+      ],
+      "free_bytes": 50462064640,
+      "logical_index": 0,
+      "name": "NVIDIA RTX A6000",
+      "reserve_bytes": 2551696588,
+      "total_bytes": 51033931776,
+      "usable_bytes": 47910368052,
+      "uuid": "GPU-bfc6569b-556d-660e-7a97-bb2ba538e671",
+      "visible_token": "0"
+    },
+    {
+      "bus_id": "00000000:4B:00.0",
+      "compute_capability": [
+        8,
+        6
+      ],
+      "free_bytes": 50468880384,
+      "logical_index": 1,
+      "name": "NVIDIA RTX A6000",
+      "reserve_bytes": 2551696588,
+      "total_bytes": 51033931776,
+      "usable_bytes": 47917183796,
+      "uuid": "GPU-35c8d76c-cbe1-0329-60f7-d4df3b09c1b5",
+      "visible_token": "1"
+    }
+  ],
+  "memory": [
+    {
+      "allocated_peak": 17977344,
+      "capacity": {
+        "contact_chunk": 256,
+        "gradient_accumulation": 1,
+        "object_batch": 1,
+        "prefetch_depth": 1,
+        "solver_workspace_mib": 128,
+        "view_microbatch": 1
+      },
+      "reserved_peak": 23068672,
+      "step": 1,
+      "utilization": 0.00035226257069329513
+    },
+    {
+      "allocated_peak": 18001920,
+      "capacity": {
+        "contact_chunk": 256,
+        "gradient_accumulation": 1,
+        "object_batch": 1,
+        "prefetch_depth": 1,
+        "solver_workspace_mib": 128,
+        "view_microbatch": 2
+      },
+      "reserved_peak": 23068672,
+      "step": 2,
+      "utilization": 0.0003527441326491301
+    }
+  ]
+}

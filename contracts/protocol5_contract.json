@@ -15,8 +15,7 @@
       "one global-core record per UID",
       "solver metadata",
       "terminal energy",
-      "normalized chart",
-      "source artifact hashes"
+      "normalized chart"
     ],
     "root": "${ENGINE_ROOT}/checkpoints/step_XXXXXXXXXXXX",
     "spatial_owner": "g_v=0",
@@ -235,12 +234,6 @@
     "solved_object_state": "checkpointed but absent from AdamW unless prior contract marks persistent trainable",
     "spatial_shard": "existing spatially indexed operator coefficients owned by Protocol 4 spatial bounds"
   },
-  "prior_contract_hashes": {
-    "1": "4c36c09c2bf9edcec76d2b47a3afad869b721cf951a69d14767d13c3a469d33d",
-    "2": "7c3d30e1209bca07402e89ce36542793094fad7aaf1cf5f70f361e689ece4c2f",
-    "3": "ca11098f897d2e5bfa760c2fe683972021bdeba7471d9ff2fd31b26ab7b8fb3a",
-    "4": "62b83d12a590c36668c48c5540847e6fa5e018a924340fa0a2ec87cc9c372ca4"
-  },
   "protocol": 5,
   "resource_planning": {
     "accuracy_invariants": [
@@ -276,7 +269,7 @@
         "RUN_BLOCKED"
       ],
       "BOOTSTRAP": [
-        "VERIFY_PRIOR_STATE",
+        "VERIFY_RUNTIME",
         "RUN_BLOCKED"
       ],
       "CHECKPOINT_COMMITTED": [
@@ -351,7 +344,7 @@
         "UPDATE_COMMITTED",
         "RUN_BLOCKED"
       ],
-      "VERIFY_PRIOR_STATE": [
+      "VERIFY_RUNTIME": [
         "INITIALIZE_DISTRIBUTED",
         "RUN_BLOCKED"
       ]
@@ -361,12 +354,11 @@
       "transition_history",
       "optimizer_step",
       "data_cursor",
-      "checkpoint_generation",
-      "contract_hashes"
+      "checkpoint_generation"
     ],
     "states": [
       "BOOTSTRAP",
-      "VERIFY_PRIOR_STATE",
+      "VERIFY_RUNTIME",
       "INITIALIZE_DISTRIBUTED",
       "LOAD_CONFIGURATION",
       "RESTORE_OR_INITIALIZE",

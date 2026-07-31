@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -87,15 +86,10 @@ def main() -> None:
     for token in prohibited:
         if token in source:
             failures.append(f"prohibited distributed token: {token}")
-    contract_hashes = {}
-    for number in range(1, 5):
-        path = ROOT / "contracts" / f"protocol{number}_contract.json"
-        contract_hashes[str(number)] = hashlib.sha256(path.read_bytes()).hexdigest()
     result = {
         "status": "passed" if not failures else "failed",
         "failures": failures,
         "reports": reports,
-        "contract_hashes": contract_hashes,
         "distributed_parity_bound": 1.0e-5,
         "adjoint_bound": 1.0e-6,
         "cpu_relay": False,

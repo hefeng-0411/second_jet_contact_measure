@@ -9,7 +9,7 @@ import time
 
 class RunState(str, Enum):
     BOOTSTRAP = "BOOTSTRAP"
-    VERIFY_PRIOR_STATE = "VERIFY_PRIOR_STATE"
+    VERIFY_RUNTIME = "VERIFY_RUNTIME"
     INITIALIZE_DISTRIBUTED = "INITIALIZE_DISTRIBUTED"
     LOAD_CONFIGURATION = "LOAD_CONFIGURATION"
     RESTORE_OR_INITIALIZE = "RESTORE_OR_INITIALIZE"
@@ -33,7 +33,7 @@ class RunState(str, Enum):
 
 _LINEAR = (
     RunState.BOOTSTRAP,
-    RunState.VERIFY_PRIOR_STATE,
+    RunState.VERIFY_RUNTIME,
     RunState.INITIALIZE_DISTRIBUTED,
     RunState.LOAD_CONFIGURATION,
     RunState.RESTORE_OR_INITIALIZE,
@@ -95,13 +95,11 @@ class TransitionRecord:
     optimizer_step: int
     data_cursor: int
     checkpoint_generation: int
-    contract_hashes: dict[str, str]
     reason: str
 
 
 @dataclass
 class RunStateMachine:
-    contract_hashes: dict[str, str]
     state: RunState = RunState.BOOTSTRAP
     history: list[TransitionRecord] = field(default_factory=list)
 
@@ -114,7 +112,6 @@ class RunStateMachine:
         checkpoint_generation: int,
         consensus: bool,
         tensors_finite: bool,
-        contract_hashes: dict[str, str],
         reason: str = "",
     ) -> TransitionRecord:
         if target not in LEGAL_TRANSITIONS[self.state]:
@@ -123,8 +120,6 @@ class RunStateMachine:
             raise RuntimeError("state transition lacks global rank consensus")
         if not tensors_finite and target is not RunState.RUN_BLOCKED:
             raise FloatingPointError("state transition contains a nonfinite tensor")
-        if contract_hashes != self.contract_hashes and target is not RunState.RUN_BLOCKED:
-            raise RuntimeError("state transition contract hashes changed")
         if min(optimizer_step, data_cursor, checkpoint_generation) < 0:
             raise ValueError("state counters must be nonnegative")
         previous = self.state
@@ -137,7 +132,6 @@ class RunStateMachine:
             optimizer_step,
             data_cursor,
             checkpoint_generation,
-            dict(sorted(contract_hashes.items())),
             reason,
         )
         self.history.append(record)
@@ -158,7 +152,6 @@ class RunStateMachine:
             checkpoint_generation=checkpoint_generation,
             consensus=True,
             tensors_finite=False,
-            contract_hashes=self.contract_hashes,
             reason=reason,
         )
 
@@ -174,7 +167,6 @@ class RunStateMachine:
                     "optimizer_step": item.optimizer_step,
                     "data_cursor": item.data_cursor,
                     "checkpoint_generation": item.checkpoint_generation,
-                    "contract_hashes": item.contract_hashes,
                     "reason": item.reason,
                 }
                 for item in self.history

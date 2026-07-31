@@ -28,7 +28,6 @@ def test_two_saved_shards_restore_new_intersection(tmp_path):
                 [0 for _ in tensor.shape],
                 coordinate,
                 coordinate,
-                "contract",
                 tensor_sha256(tensor),
             )
         )
@@ -67,7 +66,6 @@ def test_required_process_grid_transitions(tmp_path, source_count, target_count)
                 [0 for _ in shard.shape],
                 source.spatial_rank,
                 source.spatial_rank,
-                "contract",
                 tensor_sha256(shard),
             )
         )

@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
+import os
 from pathlib import Path
 
 import torch
@@ -13,28 +12,16 @@ from ..distributed.process_mesh import ProcessMesh
 from ..distributed.spatial_partition import SpatialPartition
 
 
-CHECKPOINT_VERSION = 1
-REQUIRED_METADATA = {
-    "protocol1_schema_chart",
-    "protocol2_basis_tensor_ring",
-    "protocol3_solver",
-    "protocol4_process_mesh",
-    "execution_ledger_hash",
-    "contract_hashes",
-}
-
-
-def ledger_hash(path: str | Path) -> str:
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+CHECKPOINT_VERSION = 2
+REQUIRED_METADATA = {"checkpoint_schema_version", "optimizer_state"}
 
 
 def validate_checkpoint_metadata(metadata: dict) -> None:
     missing = REQUIRED_METADATA - set(metadata)
     if missing:
         raise ValueError(f"checkpoint metadata missing required fields: {sorted(missing)}")
-    hashes = metadata["contract_hashes"]
-    if not isinstance(hashes, dict) or set(hashes) != {"1", "2", "3", "4"}:
-        raise ValueError("checkpoint contract_hashes must contain Protocols 1-4")
+    if int(metadata["checkpoint_schema_version"]) != CHECKPOINT_VERSION:
+        raise ValueError("checkpoint schema version mismatch")
 
 
 def _canonical_spatial(
@@ -91,8 +78,14 @@ def save_checkpoint(
             "gx": canonical.cpu(),
             "global_cores": tuple(core.cpu() for core in global_cores),
         }
-        Path(path).parent.mkdir(parents=True, exist_ok=True)
-        torch.save(payload, path)
+        destination = Path(path)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        temporary = destination.with_name(destination.name + ".tmp")
+        with temporary.open("wb") as handle:
+            torch.save(payload, handle)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, destination)
     if dist.is_initialized():
         dist.barrier()
 

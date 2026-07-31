@@ -2,19 +2,12 @@ import torch
 from copy import deepcopy
 
 from second_jet_contact_measure.checkpoint.reader import CheckpointReader
-from second_jet_contact_measure.tests.protocol5_helpers import (
-    committed_checkpoint,
-    contract_hashes,
-)
+from second_jet_contact_measure.tests.protocol5_helpers import committed_checkpoint
 
 
 def test_optimizer_and_cursor_restore_exactly(tmp_path):
     checkpoint = committed_checkpoint(tmp_path)
-    reader = CheckpointReader(
-        checkpoint,
-        expected_contract_hashes=contract_hashes(),
-        expected_dataset_schema_hash="a" * 64,
-    )
+    reader = CheckpointReader(checkpoint)
     optimizer = reader.optimizer_state()
     cursor = reader.data_cursor()
     assert optimizer["step"] == 1

@@ -1,10 +1,6 @@
 {
   "contract": "protocol3_metriplectic_operator_and_implicit_gonzalez_solver",
   "contract_version": 1,
-  "prior_contracts": {
-    "protocol1_sha256": "4c36c09c2bf9edcec76d2b47a3afad869b721cf951a69d14767d13c3a469d33d",
-    "protocol2_sha256": "7c3d30e1209bca07402e89ce36542793094fad7aaf1cf5f70f361e689ece4c2f"
-  },
   "structured_state": {
     "class": "second_jet_contact_measure.solver.structured_state.StructuredState",
     "concatenation_in_production": false,

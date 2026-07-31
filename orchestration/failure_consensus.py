@@ -19,7 +19,6 @@ class FailureRecord:
     minimum: float
     maximum: float
     finite_count: int
-    contract_hash: str
     solver_status: str
     exception: str
 
@@ -33,7 +32,6 @@ def tensor_failure_record(
     uid: str,
     name: str,
     tensor: torch.Tensor,
-    contract_hash: str,
     solver_status: str,
     exception: str = "",
 ) -> FailureRecord:
@@ -51,7 +49,6 @@ def tensor_failure_record(
         minimum,
         maximum,
         int(finite.sum()),
-        contract_hash,
         solver_status,
         exception,
     )

@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 
 
-CHECKPOINT_VERSION = 5
+CHECKPOINT_VERSION = 7
 
 
 @dataclass(frozen=True)
@@ -20,7 +20,6 @@ class TensorRecord:
     padding: list[int]
     source_rank: int
     spatial_coordinate: int
-    contract_hash: str
     tensor_hash: str
 
     def to_dict(self) -> dict:

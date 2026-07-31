@@ -295,21 +295,7 @@ def validate(
                 engine.mesh,
                 engine.spatial,
                 {
-                    "protocol1_schema_chart": "validated",
-                    "protocol2_basis_tensor_ring": "validated",
-                    "protocol3_solver": "validated",
-                    "protocol4_process_mesh": {
-                        "world_size": engine.mesh.world_size,
-                        "spatial_size": engine.mesh.spatial_size,
-                        "view_size": engine.mesh.view_size,
-                    },
-                    "execution_ledger_hash": "validation",
-                    "contract_hashes": {
-                        "1": "validated",
-                        "2": "validated",
-                        "3": "validated",
-                        "4": "validated",
-                    },
+                    "checkpoint_schema_version": 2,
                     "optimizer_state": None,
                 },
             )
