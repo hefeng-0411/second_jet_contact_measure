@@ -10,5 +10,14 @@ cd "${ENGINE_ROOT}/.."
 [[ $(awk -F, '{print NF}' <<<"${CUDA_VISIBLE_DEVICES}") -eq 4 ]]
 mkdir -p "${ENGINE_ROOT}/runs/a100_4gpu_long/logs"
 nvidia-smi topo -m > "${ENGINE_ROOT}/runs/a100_4gpu_long/logs/topology.txt"
-printf '%q ' torchrun --standalone --nproc_per_node=4 -m second_jet_contact_measure.runtime.train_long_horizon --config "${ENGINE_ROOT}/configs/protocol7/a100_4gpu_long.yaml" > "${ENGINE_ROOT}/runs/a100_4gpu_long/logs/invocation.txt"
-exec torchrun --standalone --nproc_per_node=4 -m second_jet_contact_measure.runtime.train_long_horizon --config "${ENGINE_ROOT}/configs/protocol7/a100_4gpu_long.yaml"
+TORCHRUN_ARGS=(
+  --standalone
+  --nproc_per_node=4
+  --log-dir "${ENGINE_ROOT}/runs/a100_4gpu_long/logs/torchrun"
+  --redirects 3
+  --tee 3
+  -m second_jet_contact_measure.runtime.train_long_horizon
+  --config "${ENGINE_ROOT}/configs/protocol7/a100_4gpu_long.yaml"
+)
+printf '%q ' torchrun "${TORCHRUN_ARGS[@]}" > "${ENGINE_ROOT}/runs/a100_4gpu_long/logs/invocation.txt"
+exec torchrun "${TORCHRUN_ARGS[@]}"

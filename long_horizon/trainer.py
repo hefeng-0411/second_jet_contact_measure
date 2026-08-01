@@ -20,7 +20,7 @@ from ..config.paths import PathConfig
 from ..data.artifact_schema import discover_artifact_schema
 from ..data.uid_manifest import build_uid_manifest
 from ..ema.state import EMAState
-from ..errors import HardwareTopologyError, ImplicitSolverError
+from ..errors import HardwareTopologyError
 from ..orchestration.lifecycle import atomic_write_json
 from ..runtime.evaluate_best import evaluate_long_checkpoint
 from ..runtime.extract_best import extract_long_checkpoint
@@ -30,6 +30,7 @@ from ..scheduling.parameter_groups import AdaptiveParameterGroups
 from ..validation_async.promotion import PromotionManager
 from ..validation_async.queue import ValidationQueue, ValidationRequest
 from .checkpoint import load_long_checkpoint, write_long_checkpoint
+from .attempt_consensus import StepFailureKind, agree_step_attempt
 from .config import LongHorizonConfig
 from .convergence import ConvergenceTracker
 from .global_stream import GlobalUIDStream
@@ -505,57 +506,34 @@ class LongHorizonTrainer:
                     ),
                     advance_scheduler=False,
                 )
-                local_success = torch.ones((), dtype=torch.int32, device=self.engine.context.device)
-                recoverable_error = None
-            except torch.OutOfMemoryError:
-                local_success = torch.zeros((), dtype=torch.int32, device=self.engine.context.device)
-                output = None
-                attempt_error = None
-                recoverable_error = None
-            except ImplicitSolverError as error:
-                local_success = torch.ones((), dtype=torch.int32, device=self.engine.context.device)
-                output = None
-                attempt_error = None
-                recoverable_error = error
-            except (FloatingPointError, RuntimeError) as error:
-                local_success = torch.ones((), dtype=torch.int32, device=self.engine.context.device)
+                attempt_error: BaseException | None = None
+            except Exception as error:
                 output = None
                 attempt_error = error
-                recoverable_error = None
-            else:
-                attempt_error = None
-            if dist.is_initialized():
-                dist.all_reduce(local_success, op=dist.ReduceOp.MIN)
-                numerical_failure = torch.tensor(
-                    int(attempt_error is not None),
-                    dtype=torch.int32,
-                    device=self.engine.context.device,
+            outcome = agree_step_attempt(
+                attempt_error,
+                device=self.engine.context.device,
+                rank=self.rank,
+            )
+            if outcome.kind is not StepFailureKind.SUCCESS and self.rank == 0:
+                atomic_write_json(
+                    self.run_root / "logs" / "last_attempt_failure.json",
+                    {
+                        "failure_kind": outcome.kind.name,
+                        "failures": [item.to_dict() for item in outcome.failures],
+                        "global_step": self.metadata.global_step,
+                        "dataset_cursor": self.stream.cursor,
+                        "uids": list(descriptor.uids),
+                        "time_step": self.engine.current_time_step,
+                        "solver_retries": solver_retries,
+                        "oom_retries": oom_retries,
+                    },
                 )
-                dist.all_reduce(numerical_failure, op=dist.ReduceOp.MAX)
-                recoverable_failure = torch.tensor(
-                    int(recoverable_error is not None),
-                    dtype=torch.int32,
-                    device=self.engine.context.device,
-                )
-                dist.all_reduce(recoverable_failure, op=dist.ReduceOp.MAX)
-            else:
-                numerical_failure = torch.tensor(
-                    int(attempt_error is not None),
-                    dtype=torch.int32,
-                    device=self.engine.context.device,
-                )
-                recoverable_failure = torch.tensor(
-                    int(recoverable_error is not None),
-                    dtype=torch.int32,
-                    device=self.engine.context.device,
-                )
-            if bool(numerical_failure.item()):
+            if outcome.kind is StepFailureKind.FATAL:
                 self.engine.restore_training_snapshot(attempt_snapshot)
                 self.machine.transition(LongState.RUN_BLOCKED)
-                if attempt_error is not None:
-                    raise attempt_error
-                raise RuntimeError("a rank rejected the implicit numerical step")
-            if bool(recoverable_failure.item()):
+                raise RuntimeError(outcome.message) from attempt_error
+            if outcome.kind is StepFailureKind.NUMERICAL:
                 self.engine.restore_training_snapshot(attempt_snapshot)
                 solver_retries += 1
                 if solver_retries > self.config.solver_retry_limit:
@@ -573,22 +551,25 @@ class LongHorizonTrainer:
                         "dataset_cursor": self.stream.cursor,
                         "global_step": self.metadata.global_step,
                         "retry": solver_retries,
-                        "phase": (
-                            recoverable_error.phase
-                            if recoverable_error is not None
-                            else "remote_rank"
+                        "phase": next(
+                            (item.phase for item in outcome.failures if item.phase),
+                            "training_step",
                         ),
-                        "residual": (
-                            recoverable_error.residual
-                            if recoverable_error is not None
-                            else None
+                        "residual": next(
+                            (
+                                item.residual
+                                for item in outcome.failures
+                                if item.residual is not None
+                            ),
+                            None,
                         ),
+                        "rank_failures": [item.to_dict() for item in outcome.failures],
                     }
                 )
                 self.solver_recovery_history.append(decision)
                 torch.cuda.empty_cache()
                 continue
-            if not bool(local_success.item()):
+            if outcome.kind is StepFailureKind.OUT_OF_MEMORY:
                 self.engine.restore_training_snapshot(attempt_snapshot)
                 oom_retries += 1
                 torch.cuda.empty_cache()
@@ -605,6 +586,8 @@ class LongHorizonTrainer:
                     self.validation = None
                 self.stream.batch_size = self.capacity.object_batch
                 continue
+            if outcome.kind is not StepFailureKind.SUCCESS:
+                raise AssertionError(f"unhandled step outcome {outcome.kind}")
             assert output is not None
             oom_retries = 0
             solver_retries_for_commit = solver_retries

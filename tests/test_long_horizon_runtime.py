@@ -18,6 +18,11 @@ from second_jet_contact_measure.ema.lie_group import ema_se3, ema_so3, se3_exp, 
 from second_jet_contact_measure.ema.state import EMAState
 from second_jet_contact_measure.evaluation.volumetric import volumetric_render
 from second_jet_contact_measure.errors import ImplicitSolverError
+from second_jet_contact_measure.long_horizon.attempt_consensus import (
+    StepFailureKind,
+    agree_step_attempt,
+    classify_step_exception,
+)
 from second_jet_contact_measure.long_horizon.checkpoint import (
     load_long_checkpoint,
     write_long_checkpoint,
@@ -115,6 +120,30 @@ def test_solver_outcome_classification_and_adaptive_state_roundtrip():
     restored.timestep_controller = AdaptiveTimestepController(0.001, 0.02)
     restored.load_solver_control_state_dict(saved)
     assert restored.solver_control_state_dict() == saved
+
+
+def test_complete_step_failure_consensus_preserves_retry_class_and_diagnostics():
+    numerical = classify_step_exception(
+        FloatingPointError("synchronized gradients contain nonfinite values"),
+        rank=3,
+    )
+    assert StepFailureKind(numerical.kind) is StepFailureKind.NUMERICAL
+    assert numerical.rank == 3
+    assert "nonfinite" in numerical.message
+    oom = classify_step_exception(RuntimeError("CUDA out of memory"), rank=2)
+    assert StepFailureKind(oom.kind) is StepFailureKind.OUT_OF_MEMORY
+    fatal = classify_step_exception(RuntimeError("NCCL communicator aborted"), rank=1)
+    assert StepFailureKind(fatal.kind) is StepFailureKind.FATAL
+
+    outcome = agree_step_attempt(
+        ImplicitSolverError("adjoint", 2.5e-6),
+        device="cpu",
+        rank=2,
+    )
+    assert outcome.kind is StepFailureKind.NUMERICAL
+    assert outcome.failures[0].rank == 2
+    assert outcome.failures[0].phase == "adjoint"
+    assert outcome.failures[0].residual == 2.5e-6
 
 
 def test_global_stream_visits_every_uid_once_before_reshuffle_and_resumes():

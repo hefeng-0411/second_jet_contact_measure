@@ -288,6 +288,13 @@ chunk, view microbatch, more accumulation, object microbatch, prefetch depth,
 then concurrent shared-GPU validation.
 
 Implicit forward and adjoint failures use a separate numerical recovery path.
+Complete-step failures also use a single typed rank consensus: OOM, recoverable
+numerical/gradient rejection, or fatal infrastructure failure. Every rank rolls
+back the same uncommitted snapshot and receives the originating rank diagnostics;
+remote failures are never collapsed into an anonymous rank-rejected error.
+The four-GPU A100/A800 launcher also retains per-rank torchrun output under
+`runs/a100_4gpu_long/logs/torchrun/` and writes the latest structured attempt
+diagnostic to `runs/a100_4gpu_long/logs/last_attempt_failure.json`.
 Every rank first reaches a solver-outcome consensus; the uncommitted attempt is
 rolled back, the timestep is halved within its configured bounds, and the same
 global UID batch is retried. Parameters, optimizer moments, EMA, scheduler, and

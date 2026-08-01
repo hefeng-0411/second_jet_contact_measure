@@ -1,0 +1,54 @@
+{
+  "backend": "gloo",
+  "device": "CPU",
+  "fatal": {
+    "failures": [
+      {
+        "exception_type": "RuntimeError",
+        "kind": 3,
+        "message": "injected NCCL communicator failure",
+        "phase": "",
+        "rank": 1,
+        "residual": null
+      }
+    ],
+    "kind": "FATAL",
+    "message": "distributed training attempt failed (fatal): rank 1 RuntimeError: injected NCCL communicator failure"
+  },
+  "mixed": {
+    "failures": [
+      {
+        "exception_type": "OutOfMemoryError",
+        "kind": 2,
+        "message": "injected CUDA out of memory",
+        "phase": "",
+        "rank": 2,
+        "residual": null
+      },
+      {
+        "exception_type": "FloatingPointError",
+        "kind": 1,
+        "message": "injected nonfinite gradient",
+        "phase": "",
+        "rank": 3,
+        "residual": null
+      }
+    ],
+    "kind": "OUT_OF_MEMORY"
+  },
+  "numerical": {
+    "failures": [
+      {
+        "exception_type": "ImplicitSolverError",
+        "kind": 1,
+        "message": "Protocol 3 implicit adjoint solve failed residual=1.5e-06",
+        "phase": "adjoint",
+        "rank": 3,
+        "residual": 1.5e-06
+      }
+    ],
+    "kind": "NUMERICAL"
+  },
+  "status": "passed",
+  "world_size": 4
+}

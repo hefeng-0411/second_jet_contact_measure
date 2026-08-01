@@ -65,12 +65,15 @@ def implicit_backward(
     parameters = tuple(initialization_parameters)
     if parameters:
         scalar = inner(forward.initial_state, incoming)
-        gradients = torch.autograd.grad(
-            scalar,
-            parameters,
-            allow_unused=True,
-            retain_graph=False,
-        )
+        if scalar.requires_grad:
+            gradients = torch.autograd.grad(
+                scalar,
+                parameters,
+                allow_unused=True,
+                retain_graph=False,
+            )
+        else:
+            gradients = tuple(None for _ in parameters)
     else:
         gradients = tuple()
     return BackwardResult(incoming, gradients, tuple(reversed(residuals)))
